@@ -16,17 +16,20 @@ function getGesture() {
 function pointerDown(event) {
     html.canvas.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size == 1) {
+        let points = [...pointers.values()];
+        camera.mouse.x = points[0].x;
+        camera.mouse.y = points[0].y;
+    }
     gesture = getGesture();
 }
 function pointerMove(event) {
     if (!pointers.has(event.pointerId))
         return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (pointers.size == 1) {
-        let points = [...pointers.values()];
-        camera.mouse.x = points[0].x;
-        camera.mouse.y = points[0].y;
-    }
+    let points = [...pointers.values()];
+    camera.mouse.x = points[0].x;
+    camera.mouse.y = points[0].y;
     let current = getGesture();
     if (!current || !gesture) {
         gesture = current;

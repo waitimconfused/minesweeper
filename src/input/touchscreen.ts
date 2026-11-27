@@ -34,6 +34,12 @@ function pointerDown(event: PointerEvent) {
 
 	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
+	if (pointers.size == 1) {
+		let points = [ ...pointers.values() ];
+		camera.mouse.x = points[0]!.x;
+		camera.mouse.y = points[0]!.y;
+	}
+
 	// Reset gesture baseline whenever pointers change
 	gesture = getGesture();
 }
@@ -43,11 +49,9 @@ function pointerMove(event: PointerEvent) {
 
 	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
-	if (pointers.size == 1) {
-		let points = [ ...pointers.values() ];
-		camera.mouse.x = points[0]!.x;
-		camera.mouse.y = points[0]!.y;
-	}
+	let points = [ ...pointers.values() ];
+	camera.mouse.x = points[0]!.x;
+	camera.mouse.y = points[0]!.y;
 
 	let current = getGesture();
 
@@ -64,7 +68,6 @@ function pointerMove(event: PointerEvent) {
 		Math.min(camera.maxZoom, camera.zoom * zoomFactor)
 	);
 
-	
 	// World position beneath the previous midpoint
 	const worldX = (gesture.x - html.canvas.width / 2) / camera.zoom - camera.x;
 	const worldY = (gesture.y - html.canvas.height / 2) / camera.zoom - camera.y;

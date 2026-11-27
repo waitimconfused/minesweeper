@@ -61,8 +61,7 @@ const camera = {
 		await this.glideByOffset(-x * map.option.scale, -y * map.option.scale);
 	},
 
-	async glideByZoom(zoomOffset: number, step = 0) {
-
+	async glideByZoom(zoomOffset: number) {
 		for (let i = 0; i < 4; i ++) {
 			this.zoom += zoomOffset / 4;
 	

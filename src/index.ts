@@ -75,7 +75,7 @@ function tick() {
 	context.save();
 	context.translate(canvas.width / 2, canvas.height / 2);
 	context.scale(camera.zoom, camera.zoom);
-	context.translate(Math.round(camera.x), Math.round(camera.y));
+	context.translate(camera.x, camera.y);
 
 	canvasTransformations.worldToCamera = context.getTransform();
 	canvasTransformations.cameraToWorld = canvasTransformations.worldToCamera.inverse();
@@ -125,7 +125,7 @@ function tick() {
 			`\tFrames per Second: ${roundToNearest(1000 / delta, 10)}`,
 			"---",
 			"Camera:",
-			`\tPosition (in world-space): ${section.canvas.width/map.option.scale} x ${section.canvas.height/map.option.scale}`,
+			`\tPosition (in world-space): ${camera.x/map.option.scale} x ${camera.y/map.option.scale}`,
 			`\tZoom (in screen-space): ${camera.zoom} [min=${camera.minZoom}, max=${camera.maxZoom}]`,
 			"---",
 			"Section:",

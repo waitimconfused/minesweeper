@@ -19,6 +19,7 @@
 html, body {
 	overscroll-behavior-y: none;
 	user-select: none;
+	overflow: hidden;
 }
 
 body {
@@ -36,6 +37,7 @@ body {
 	height: 100vh;
 	-webkit-touch-callout: none !important;
 	-webkit-user-select: none !important;
+	touch-action: none;
 }
 
 #gameover, #win, #settings {

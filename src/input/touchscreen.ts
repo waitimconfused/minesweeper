@@ -1,157 +1,93 @@
 import camera from "../camera.js";
-import * as cursor from "../cursor.js";
 import { html } from "../index.js";
-import * as map from "../map.js";
 
-type Finger = { x: number, y: number };
+type Pointer = { x: number, y: number };
+type Gesture = { x: number, y: number, distance: number };
 
-const REVEAL_DURATION = 300;
-const FLAG_DURATION = 400;
-const MAYBE_DURATION = 800;
+// Active pointers
+const pointers: Map<number, Pointer> = new Map();
 
-var fingers: Finger[] = [];
-var fingerHoldStart: number | null = null;
-var fingerDragDistance: number | null = null;
+// Previous two-finger gesture state
+let gesture: Gesture|null = null;
 
-document.addEventListener("touchstart", (e) => {
+function getGesture(): Gesture|null {
+	let points = [ ...pointers.values() ];
 
-	if (e.target != html.canvas) return;
+	if (points.length < 2) return null;
 
-	reloadFingers(e);
+	let a = points[0]!;
+	let b = points[1]!;
 
-	if (fingers.length == 1) fingerHoldStart = performance.now();
-	else return;
+	let x = (a.x + b.x) / 2;
+	let y = (a.y + b.y) / 2;
 
-	camera.inputMethod = "touch";
-	
-	if (fingers[0]) {
-		camera.mouse.x = fingers[0].x;
-		camera.mouse.y = fingers[0].y;
-	}
+	let distance = Math.hypot(
+		b.x - a.x,
+		b.y - a.y
+	);
 
-})
-
-document.addEventListener("touchmove", (e) => {
-
-	if (e.target != html.canvas) return;
-	if (camera.inputMethod != "touch") return;
-
-	e.preventDefault();
-
-	if (e.touches.length == 1) {
-
-		let finger: Finger = {
-			x: e.touches[0]!.clientX,
-			y: e.touches[0]!.clientY
-		}
-
-		let delta: Finger = {
-			x: fingers[0]!.x - finger.x,
-			y: fingers[0]!.y - finger.y
-		};
-
-		if (Math.hypot(delta.x, delta.y) > 10) {
-			fingerHoldStart = null;
-		}
-
-
-		if (fingerHoldStart == null) {
-			camera.x -= delta.x / camera.zoom;
-			camera.y -= delta.y / camera.zoom;
-	
-			camera.mouse.x = finger.x;
-			camera.mouse.y = finger.y;
-		}
-		
-	}
-
-	else if (e.touches.length == 2) {
-
-		let finger1: Finger = {
-			x: e.touches[0]!.clientX,
-			y: e.touches[0]!.clientY
-		};
-
-		let finger2: Finger = {
-			x: e.touches[1]!.clientX,
-			y: e.touches[1]!.clientY
-		};
-
-		let distance = Math.hypot(finger2.x - finger1.x, finger2.y - finger1.y);
-
-		
-		if (fingerDragDistance) {
-			let delta = fingerDragDistance - distance;
-			camera.zoom -= delta / 100;
-		}
-
-		fingerDragDistance = distance;
-
-		fingerHoldStart = null;
-
-	}
-
-	reloadFingers(e);
-
-}, { passive: false });
-
-document.addEventListener("touchend", (e) => {
-
-	if (e.target != html.canvas) return;
-	if (camera.inputMethod != "touch") return;
-
-	if ( map.option.is_playing ) e.preventDefault();
-	else return;
-	
-	if (e.touches.length < 2) {
-		if (fingerHoldStart == null) return;
-		
-		let fingerHoldDuration = performance.now() - fingerHoldStart;
-		fingerHoldStart = null;
-		
-		camera.mouse.x = fingers[0]!.x;
-		camera.mouse.y = fingers[0]!.y;
-		
-		if (fingerHoldDuration < REVEAL_DURATION) {
-			cursor.click("reveal");
-		}
-	}
-	
-	reloadFingers(e);
-});
-
-function reloadFingers(e: TouchEvent) {
-
-	fingers = [];
-
-	for (let i = 0; i < e.touches.length; i ++) {
-		let touch = e.touches[i]!;
-		fingers.push({
-			x: touch.clientX,
-			y: touch.clientY
-		})
-	}
-
+	return { x, y, distance };
 }
 
-function holdFingers() {
+function pointerDown(event: PointerEvent) {
+	html.canvas.setPointerCapture(event.pointerId);
 
-	if (fingerHoldStart != null) {
+	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
-		let fingerHoldDuration = performance.now() - fingerHoldStart;
-		
-		if (fingerHoldDuration < REVEAL_DURATION) {
-			window.requestAnimationFrame(holdFingers);
-			return;
-		}
-
-		if (fingerHoldDuration < REVEAL_DURATION + FLAG_DURATION){
-			cursor.click("flag");
-			fingerHoldStart = null;
-		}
-	}
-
-	window.requestAnimationFrame(holdFingers);
+	// Reset gesture baseline whenever pointers change
+	gesture = getGesture();
 }
 
-holdFingers();
+function pointerMove(event: PointerEvent) {
+	if (!pointers.has(event.pointerId)) return;
+
+	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+	if (pointers.size == 1) {
+		let points = [ ...pointers.values() ];
+		camera.mouse.x = points[0]!.x;
+		camera.mouse.y = points[0]!.y;
+	}
+
+	let current = getGesture();
+
+	if (!current || !gesture) {
+		gesture = current;
+		return;
+	}
+
+	// Calculate zoom
+	let zoomFactor = current.distance / gesture.distance;
+
+	let newScale = Math.max(
+		camera.minZoom,
+		Math.min(camera.maxZoom, camera.zoom * zoomFactor)
+	);
+
+	
+	// World position beneath the previous midpoint
+	const worldX = (gesture.x - html.canvas.width / 2) / camera.zoom - camera.x;
+	const worldY = (gesture.y - html.canvas.height / 2) / camera.zoom - camera.y;
+	
+	// Apply zoom while keeping the pinch center anchored
+	camera.zoom = newScale;
+
+	camera.x = (current.x - html.canvas.width / 2) / newScale - worldX;
+	camera.y = (current.y - html.canvas.height / 2) / newScale - worldY;
+
+	// Update gesture baseline
+	gesture = current;
+}
+
+function pointerUp(event: PointerEvent) {
+	pointers.delete(event.pointerId);
+
+	// Reinitialize baseline to avoid jumps
+	gesture = getGesture();
+}
+
+html.canvas.addEventListener("pointerdown", pointerDown);
+html.canvas.addEventListener("pointermove", pointerMove);
+html.canvas.addEventListener("pointerup", pointerUp);
+html.canvas.addEventListener("pointercancel", pointerUp);
+html.canvas.addEventListener("lostpointercapture", pointerUp);

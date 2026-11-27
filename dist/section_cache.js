@@ -6,7 +6,6 @@ export const context = canvas.getContext("2d");
 export const offset = { x: 0, y: 0 };
 export const padding = { horizontal: 5, vertical: 5 };
 const previousCamera = { x: 0, y: 0, zoom: 0 };
-var was_wholeMap_visible = false;
 export function redraw(force = false) {
     if (!force && !needsUpdate())
         return;
@@ -22,14 +21,6 @@ export function redraw(force = false) {
         x: Math.min(Math.floor(bottomRightPoint.x / map.option.scale), map.width - 1) + 1 + padding.horizontal,
         y: Math.min(Math.floor(bottomRightPoint.y / map.option.scale), map.height - 1) + 1 + padding.vertical
     };
-    let is_wholeMap_visible = (start.x <= 0 &&
-        start.y <= 0 &&
-        end.x >= map.width - 1 &&
-        end.y >= map.height - 1);
-    if (!force && is_wholeMap_visible && was_wholeMap_visible)
-        return;
-    was_wholeMap_visible = is_wholeMap_visible;
-    console.log("REDRAW");
     canvas.width = Math.ceil((end.x - start.x) * map.option.scale * camera.zoom);
     canvas.height = Math.ceil((end.y - start.y) * map.option.scale * camera.zoom);
     if (canvas.width <= 0) {
@@ -49,12 +40,6 @@ export function redraw(force = false) {
         }
     }
     context.restore();
-    context.strokeStyle = "red";
-    context.lineWidth = 10;
-    context.beginPath();
-    context.rect(0, 0, canvas.width, canvas.height);
-    context.closePath();
-    context.stroke();
 }
 function needsUpdate() {
     let section_topLeft = new DOMPoint(offset.x, offset.y);
@@ -66,8 +51,8 @@ function needsUpdate() {
         section_topLeft.y > 0 ||
         section_bottomRight.y < html.canvas.height ||
         false);
-    let cameraHasMoved = (Math.abs(previousCamera.x - camera.x) > (map.option.scale) * camera.zoom ||
-        Math.abs(previousCamera.y - camera.y) > (map.option.scale) * camera.zoom);
+    let cameraHasMoved = (Math.abs(previousCamera.x - camera.x) > (map.option.scale * padding.horizontal) * camera.zoom ||
+        Math.abs(previousCamera.y - camera.y) > (map.option.scale * padding.vertical) * camera.zoom);
     if ((is_revealingSpace && cameraHasMoved) ||
         camera.zoom != previousCamera.zoom) {
         previousCamera.x = camera.x;

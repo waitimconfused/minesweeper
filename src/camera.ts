@@ -41,11 +41,7 @@ const camera = {
 	},
 
 	get minZoom(): number {
-		let minZoom = Math.min(
-			(window.innerHeight - 100) / (map.height * map.option.scale),
-			(window.innerWidth - 100) / (map.width * map.option.scale)
-		);
-		return minZoom;
+		return 0.1;
 	},
 
 	get maxZoom(): number {

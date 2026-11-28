@@ -22,10 +22,6 @@ function button_keydown(e) {
 reset.addEventListener("keydown", button_keydown);
 playAgain.addEventListener("keydown", button_keydown);
 document.addEventListener("keydown", (e) => {
-    if (e.target != document.body)
-        return;
-    if (map.option.is_playing == false)
-        return;
     camera.inputMethod = "keyboard";
     let nudge = 1 * camera.zoom;
     camera.mouse.x = canvas.width / 2 + nudge;

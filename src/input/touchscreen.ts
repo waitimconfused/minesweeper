@@ -8,7 +8,7 @@ type Gesture = { x: number, y: number, distance: number };
 const pointers: Map<number, Pointer> = new Map();
 var gesture: Gesture|null = null;
 
-const REVEAL_DURATION = 100
+const REVEAL_DURATION = 200;
 const FLAG_DURATION = 500;
 var fingerHoldStart: number | null = null;
 

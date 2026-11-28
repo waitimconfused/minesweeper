@@ -3,7 +3,7 @@ import * as cursor from "../cursor.js";
 import { html } from "../index.js";
 const pointers = new Map();
 var gesture = null;
-const REVEAL_DURATION = 100;
+const REVEAL_DURATION = 200;
 const FLAG_DURATION = 500;
 var fingerHoldStart = null;
 function getGesture() {

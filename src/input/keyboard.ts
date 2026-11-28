@@ -32,10 +32,6 @@ playAgain.addEventListener("keydown", button_keydown);
 
 document.addEventListener("keydown", (e) => {
 
-	if (e.target != document.body) return;
-
-	if (map.option.is_playing == false) return;
-
 	camera.inputMethod = "keyboard";
 
 	// Move mouse to center + a tiny tiny little bit (stabilization)

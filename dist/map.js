@@ -61,7 +61,7 @@ export async function reset(count_x, count_y) {
     html.tiles_shown.innerText = "0";
     html.flag_count.innerText = "?";
     html.flags_used.innerText = "0";
-    section.redraw();
+    section.redraw(true);
     let zoom = 1;
     let x = (width * option.scale) / -2;
     let y = (height * option.scale) / -2;
@@ -98,7 +98,7 @@ export function drawTile(x, y, context) {
         return;
     let tile = tiles[y * width + x];
     let colourIndex = (x + y % 2) % 2;
-    if (tile == TILE.UNSET || tile == TILE.FLAG || tile == TILE.MAYBE || tile == TILE.BOMB) {
+    if (tile == TILE.UNSET || tile == TILE.FLAG || tile == TILE.MAYBE) {
         context.fillStyle = styles.colour.unchecked[colourIndex];
     }
     else {
@@ -111,16 +111,6 @@ export function drawTile(x, y, context) {
     context.rect(0, 0, 1, 1);
     context.closePath();
     context.fill();
-    if (tile == TILE.BOMB) {
-        let index = (x * y) % styles.colour.bomb.length;
-        context.fillStyle = styles.colour.bomb[index];
-        context.beginPath();
-        let padding = 3 / 20;
-        let radius = 1 / 10;
-        context.roundRect(padding / 2, padding / 2, 1 - padding, 1 - padding, radius);
-        context.closePath();
-        context.fill();
-    }
     let offset = 1 / 2;
     if (tile == TILE.FLAG) {
         let size = 3 / 4;
@@ -131,7 +121,16 @@ export function drawTile(x, y, context) {
         context.drawImage(styles.image.maybe, -size / 2 + offset, -size / 2 + offset, size, size);
     }
     else if (tile == TILE.BOMB) {
-        let size = 3 / 4;
+        let padding = 0.25;
+        let radius = 0;
+        let size = 3 / 5;
+        let index = (x * y) % styles.colour.bomb.length;
+        context.fillStyle = styles.colour.bomb[index];
+        outlineTile(x, y, context);
+        context.beginPath();
+        context.roundRect(padding / 2, padding / 2, 1 - padding, 1 - padding, radius);
+        context.closePath();
+        context.fill();
         context.drawImage(styles.image.bomb, -size / 2 + offset, -size / 2 + offset, size, size);
     }
     else if (typeof tile == "number" && tile != 0) {
@@ -153,14 +152,14 @@ function outlineTile(x, y, context) {
     context.lineWidth = thickness;
     context.lineCap = "butt";
     context.beginPath();
-    let north_unrevealed = (y > 1 && typeof tiles[(y - 1) * width + x] != "number");
-    let northEast_unrevealed = (y > 1 && x < width - 1 && typeof tiles[(y - 1) * width + x + 1] != "number");
-    let east_unrevealed = (x < width - 1 && typeof tiles[y * width + x + 1] != "number");
-    let southEast_unrevealed = (y < height - 1 && x < width - 1 && typeof tiles[(y + 1) * width + x + 1] != "number");
-    let south_unrevealed = (y < height - 1 && typeof tiles[(y + 1) * width + x] != "number");
-    let southWest_unrevealed = (y < height - 1 && x > 1 && typeof tiles[(y + 1) * width + x - 1] != "number");
-    let west_unrevealed = (x > 1 && typeof tiles[y * width + x - 1] != "number");
-    let northWest_unrevealed = (y > 1 && x > 1 && typeof tiles[(y - 1) * width + x - 1] != "number");
+    let north_unrevealed = (y > 0 && typeof tiles[(y - 1) * width + x] != "number" && tiles[(y - 1) * width + x] != TILE.BOMB);
+    let northEast_unrevealed = (y > 0 && x < width - 1 && typeof tiles[(y - 1) * width + x + 1] != "number" && tiles[(y - 1) * width + x + 1] != TILE.BOMB);
+    let east_unrevealed = (x < width - 1 && typeof tiles[y * width + x + 1] != "number" && tiles[y * width + x + 1] != TILE.BOMB);
+    let southEast_unrevealed = (y < height - 1 && x < width - 1 && typeof tiles[(y + 1) * width + x + 1] != "number" && tiles[(y + 1) * width + x + 1] != TILE.BOMB);
+    let south_unrevealed = (y < height - 1 && typeof tiles[(y + 1) * width + x] != "number" && tiles[(y + 1) * width + x] != TILE.BOMB);
+    let southWest_unrevealed = (y < height - 1 && x > 0 && typeof tiles[(y + 1) * width + x - 1] != "number" && tiles[(y + 1) * width + x - 1] != TILE.BOMB);
+    let west_unrevealed = (x > 0 && typeof tiles[y * width + x - 1] != "number" && tiles[y * width + x - 1] != TILE.BOMB);
+    let northWest_unrevealed = (y > 0 && x > 0 && typeof tiles[(y - 1) * width + x - 1] != "number" && tiles[(y - 1) * width + x - 1] != TILE.BOMB);
     if (north_unrevealed) {
         context.moveTo(offset, offset);
         context.lineTo(1 - offset, offset);
@@ -277,65 +276,74 @@ export function exploreTile(x, y, context, forceUpdate = false) {
         html.reset.focus();
         option.is_playing = false;
         camera.enabled = false;
-        camera.glideByZoom(-0.5);
-        return;
+    }
+    else {
+        let getIndex = (x, y) => {
+            if (x < 0 || x >= width)
+                return -1;
+            if (y < 0 || y >= height)
+                return -1;
+            return y * width + x;
+        };
+        let neighbourIndexes = [
+            getIndex(x, y - 1),
+            getIndex(x + 1, y - 1),
+            getIndex(x + 1, y),
+            getIndex(x + 1, y + 1),
+            getIndex(x, y + 1),
+            getIndex(x - 1, y + 1),
+            getIndex(x - 1, y),
+            getIndex(x - 1, y - 1)
+        ];
+        let sumOfBombs = 0;
+        let sumOfFlags = 0;
+        for (let i = 0; i < neighbourIndexes.length; i++) {
+            let neighbourIndex = neighbourIndexes[i];
+            if (bombTileIndexes.includes(neighbourIndex))
+                sumOfBombs += 1;
+            let tile = tiles[neighbourIndex];
+            if (tile == TILE.FLAG)
+                sumOfFlags += 1;
+        }
+        tiles[index] = sumOfBombs;
+        if (sumOfBombs == 0) {
+            for (let i = 0; i < neighbourIndexes.length; i++) {
+                let index = neighbourIndexes[i];
+                let tile = tiles[index];
+                if (tile != TILE.UNSET && tile != TILE.MAYBE)
+                    continue;
+                let y = Math.floor(index / width);
+                let x = index % width;
+                exploreTile(x, y, context, true);
+            }
+        }
+        else if (sumOfBombs == sumOfFlags) {
+            for (let i = 0; i < neighbourIndexes.length; i++) {
+                let index = neighbourIndexes[i];
+                let tile = tiles[index];
+                if (tile != TILE.UNSET && tile != TILE.MAYBE)
+                    continue;
+                let y = Math.floor(index / width);
+                let x = index % width;
+                exploreTile(x, y, context, true);
+            }
+        }
     }
     checkForWin();
-    if (context)
+    if (context) {
+        drawTile(x, y - 1, context);
+        drawTile(x + 1, y - 1, context);
+        drawTile(x + 1, y, context);
+        drawTile(x + 1, y + 1, context);
+        drawTile(x, y + 1, context);
+        drawTile(x - 1, y + 1, context);
+        drawTile(x - 1, y, context);
+        drawTile(x - 1, y - 1, context);
         drawTile(x, y, context);
-    let getIndex = (x, y) => {
-        if (x < 0 || x >= width)
-            return -1;
-        if (y < 0 || y >= height)
-            return -1;
-        return y * width + x;
-    };
-    let neighbourIndexes = [
-        getIndex(x, y - 1),
-        getIndex(x + 1, y - 1),
-        getIndex(x + 1, y),
-        getIndex(x + 1, y + 1),
-        getIndex(x, y + 1),
-        getIndex(x - 1, y + 1),
-        getIndex(x - 1, y),
-        getIndex(x - 1, y - 1)
-    ];
-    let sumOfBombs = 0;
-    let sumOfFlags = 0;
-    for (let i = 0; i < neighbourIndexes.length; i++) {
-        let neighbourIndex = neighbourIndexes[i];
-        if (bombTileIndexes.includes(neighbourIndex))
-            sumOfBombs += 1;
-        let tile = tiles[neighbourIndex];
-        if (tile == TILE.FLAG)
-            sumOfFlags += 1;
     }
-    tiles[index] = sumOfBombs;
     html.tiles_shown.innerText = tilesDiscovered.toString();
     if (option.autoclear == false)
         return;
-    if (sumOfBombs == 0) {
-        for (let i = 0; i < neighbourIndexes.length; i++) {
-            let index = neighbourIndexes[i];
-            let tile = tiles[index];
-            if (tile != TILE.UNSET && tile != TILE.MAYBE)
-                continue;
-            let y = Math.floor(index / width);
-            let x = index % width;
-            exploreTile(x, y, context, true);
-        }
-    }
-    else if (sumOfBombs == sumOfFlags) {
-        for (let i = 0; i < neighbourIndexes.length; i++) {
-            let index = neighbourIndexes[i];
-            let tile = tiles[index];
-            if (tile != TILE.UNSET && tile != TILE.MAYBE)
-                continue;
-            let y = Math.floor(index / width);
-            let x = index % width;
-            exploreTile(x, y, context, true);
-        }
-    }
 }
 export function toggleFlag(x, y, context) {
     if (y < 0)
@@ -384,7 +392,7 @@ export function getTileFromPos(x, y) {
         return TILE.UNSET;
     if (x < 0)
         return TILE.UNSET;
-    if (y > height)
+    if (y > height - 1)
         return TILE.UNSET;
     if (x > width - 1)
         return TILE.UNSET;

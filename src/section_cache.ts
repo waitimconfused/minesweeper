@@ -6,6 +6,7 @@ export const canvas = document.createElement("canvas");
 export const context = canvas.getContext("2d")!;
 
 export const offset = { x: 0, y: 0 };
+export const size = { width: 0, height: 0 };
 
 export const padding = { horizontal: 5, vertical: 5 };
 
@@ -46,6 +47,10 @@ export function redraw(force: boolean = false) {
 	offset.x = start.x * map.option.scale;
 	offset.y = start.y * map.option.scale;
 
+	size.width = canvas.width / camera.zoom;
+	size.height = canvas.height / camera.zoom;
+
+	context.restore();
 	context.save();
 	context.scale(camera.zoom, camera.zoom);
 	context.translate(-start.x * map.option.scale, -start.y * map.option.scale);
@@ -56,7 +61,6 @@ export function redraw(force: boolean = false) {
 		}
 	}
 
-	context.restore();
 
 }
 
@@ -65,7 +69,7 @@ function needsUpdate() {
 	let section_topLeft = new DOMPoint(offset.x, offset.y);
 	section_topLeft = section_topLeft.matrixTransform(canvasTransformations.worldToCamera);
 
-	let section_bottomRight = new DOMPoint(offset.x + canvas.width / camera.zoom, offset.y + canvas.height / camera.zoom);
+	let section_bottomRight = new DOMPoint(offset.x + canvas.width, offset.y + canvas.height);
 	section_bottomRight = section_bottomRight.matrixTransform(canvasTransformations.worldToCamera);
 
 	let is_revealingSpace = (
@@ -77,9 +81,18 @@ function needsUpdate() {
 		false
 	);
 
+
+	let cameraHasMoved = (
+		Math.abs(previousCamera.x - camera.x) > (map.option.scale * padding.horizontal) * camera.zoom ||
+		Math.abs(previousCamera.y - camera.y) > (map.option.scale * padding.vertical) * camera.zoom
+	);
+
 	let cameraZoomChanged = camera.zoom != previousCamera.zoom;
 
-	if (is_revealingSpace || cameraZoomChanged) {
+	if (
+		(is_revealingSpace&&cameraHasMoved) ||
+		cameraZoomChanged
+	) {
 		previousCamera.x = camera.x;
 		previousCamera.y = camera.y;
 		previousCamera.zoom = camera.zoom;

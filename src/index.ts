@@ -89,8 +89,8 @@ function tick() {
 		section.offset.x,
 		section.offset.y,
 
-		section.canvas.width / camera.zoom,
-		section.canvas.height / camera.zoom
+		section.size.width,
+		section.size.height
 	);
 
 	if (DEBUG) {

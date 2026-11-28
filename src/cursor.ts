@@ -94,20 +94,20 @@ export function click(type: "reveal" | "flag" | "maybe") {
 			html.tile_count.innerText = String(map.tiles.length - map.bombTileIndexes.length);
 			html.flag_count.innerText = String(map.bombTileIndexes.length);
 			
-			map.exploreTile(point.x, point.y);
+			map.exploreTile(point.x, point.y, section.context);
 			map.option.autoclear = autoclearInitialState;
 		}
 
-		map.exploreTile(point.x, point.y);
-		section.redraw(true);
+		map.exploreTile(point.x, point.y, section.context);
+		// section.redraw(true);
 
 	} else if (type == "flag") {
-		map.toggleFlag(point.x, point.y);
-		section.redraw(true);
+		map.toggleFlag(point.x, point.y, section.context);
+		// section.redraw(true);
 
 	} else if (type == "maybe") {
-		map.toggleMaybe(point.x, point.y);
-		section.redraw(true);
+		map.toggleMaybe(point.x, point.y, section.context);
+		// section.redraw(true);
 	}
 
 }

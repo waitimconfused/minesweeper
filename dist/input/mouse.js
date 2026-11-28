@@ -41,8 +41,6 @@ document.addEventListener("keydown", scrollEventCallback);
 function scrollEventCallback(e) {
     if (e instanceof WheelEvent && e.ctrlKey)
         e.preventDefault();
-    if (camera.enabled == false)
-        return;
     if (e instanceof WheelEvent && camera.inputMethod == "mouse") {
         e.preventDefault();
         if (e.ctrlKey) {

@@ -56,7 +56,7 @@ function tick() {
         section.redraw(true);
     else
         section.redraw();
-    context.drawImage(section.canvas, section.offset.x, section.offset.y, section.canvas.width / camera.zoom, section.canvas.height / camera.zoom);
+    context.drawImage(section.canvas, section.offset.x, section.offset.y, section.size.width, section.size.height);
     if (DEBUG) {
         context.beginPath();
         context.strokeStyle = "black";

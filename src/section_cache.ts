@@ -15,6 +15,8 @@ export function redraw(force: boolean = false) {
 
 	if (!force && !needsUpdate()) return;
 
+	console.log("REDRAW");
+
 	let topLeftPoint = new DOMPoint(0, 0);
 	topLeftPoint = topLeftPoint.matrixTransform(canvasTransformations.cameraToWorld);
 
@@ -75,15 +77,9 @@ function needsUpdate() {
 		false
 	);
 
-	let cameraHasMoved = (
-		Math.abs(previousCamera.x - camera.x) > (map.option.scale * padding.horizontal) * camera.zoom ||
-		Math.abs(previousCamera.y - camera.y) > (map.option.scale * padding.vertical) * camera.zoom
-	);
+	let cameraZoomChanged = camera.zoom != previousCamera.zoom;
 
-	if (
-		(is_revealingSpace&&cameraHasMoved) ||
-		camera.zoom != previousCamera.zoom
-	) {
+	if (is_revealingSpace || cameraZoomChanged) {
 		previousCamera.x = camera.x;
 		previousCamera.y = camera.y;
 		previousCamera.zoom = camera.zoom;

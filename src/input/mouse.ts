@@ -3,34 +3,36 @@ import * as cursor from "../cursor.js";
 
 document.addEventListener("pointermove", (e) => {
 
-	if (e.pointerType == "touch") return;
-
+	if (e.pointerType != "mouse") return;
+	
 	camera.inputMethod = "mouse";
 	camera.mouse.x = e.clientX;
 	camera.mouse.y = e.clientY;
 });
 
 document.addEventListener("pointerdown", (e) => {
+	if (e.pointerType != "mouse") return;
 	let mouseButtonNames: MouseButtons[] = ["left", "right", "wheel", "back", "forward", "eraser"];
-
+	
 	for (let buttonName of mouseButtonNames) {
 		let isPressed = Boolean(e.buttons & (1 << mouseButtonNames.indexOf(buttonName)));
 		camera.buttons[buttonName] = isPressed;
 	}
-
+	
 	if (camera.inputMethod != "mouse") return;
 	camera.mouse.x = e.clientX;
 	camera.mouse.y = e.clientY;
 });
 document.addEventListener("pointerup", (e) => {
-
+	if (e.pointerType != "mouse") return;
+	
 	let mouseButtonNames: MouseButtons[] = ["left", "right", "wheel", "back", "forward", "eraser"];
-
+	
 	for (let buttonName of mouseButtonNames) {
 		let isPressed = Boolean(e.buttons & (1 << mouseButtonNames.indexOf(buttonName)));
 		camera.buttons[buttonName] = isPressed;
 	}
-
+	
 	if (camera.inputMethod != "mouse") return;
 	camera.mouse.x = e.clientX;
 	camera.mouse.y = e.clientY;

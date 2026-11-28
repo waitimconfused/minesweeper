@@ -26,9 +26,10 @@ document.addEventListener("keydown", (e) => {
         return;
     if (map.option.is_playing == false)
         return;
-    if (canvas.matches(":hover") == false)
-        return;
     camera.inputMethod = "keyboard";
+    let nudge = 1 * camera.zoom;
+    camera.mouse.x = canvas.width / 2 + nudge;
+    camera.mouse.y = canvas.height / 2 + nudge;
     let key = e.key;
     switch (key.toLowerCase()) {
         case "a":
@@ -58,9 +59,6 @@ document.addEventListener("keydown", (e) => {
             x: offsetPoint.x - cameraPoint.x,
             y: offsetPoint.y - cameraPoint.y
         };
-        let nudge = 1 * camera.zoom;
-        camera.mouse.x = canvas.width / 2 + nudge;
-        camera.mouse.y = canvas.height / 2 + nudge;
         camera.glideByOffset(difference.x, difference.y);
         return;
     }

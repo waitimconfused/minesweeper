@@ -25,7 +25,8 @@ export const styles = {
     colour: {
         unchecked: ["#A2D149", "#AAD751"],
         safe: ["#D7B899", "#E5C29F"],
-        bomb: ["#DB3236", "#F4840D", "#F4C20D", "#48E6F1", "#B648F2", "#ED44B5"]
+        bomb: ["#DB3236", "#F4840D", "#F4C20D", "#48E6F1", "#B648F2", "#ED44B5"],
+        numbers: [null, "#2d2dbd", "#158515", "#d33535", "#26268f", "#681d1d", "#258383", "#363131", "#808080"]
     },
     image: {
         bomb: await loadImage("./assets/bomb.svg"),
@@ -97,7 +98,7 @@ export function drawTile(x, y, context) {
         return;
     let tile = tiles[y * width + x];
     let colourIndex = (x + y % 2) % 2;
-    if (tile == TILE.UNSET || tile == TILE.FLAG || tile == TILE.MAYBE) {
+    if (tile == TILE.UNSET || tile == TILE.FLAG || tile == TILE.MAYBE || tile == TILE.BOMB) {
         context.fillStyle = styles.colour.unchecked[colourIndex];
     }
     else {
@@ -114,36 +115,141 @@ export function drawTile(x, y, context) {
         let index = (x * y) % styles.colour.bomb.length;
         context.fillStyle = styles.colour.bomb[index];
         context.beginPath();
-        let padding = 1 / 10;
+        let padding = 3 / 20;
         let radius = 1 / 10;
         context.roundRect(padding / 2, padding / 2, 1 - padding, 1 - padding, radius);
         context.closePath();
         context.fill();
     }
     let offset = 1 / 2;
-    context.translate(offset, offset);
     if (tile == TILE.FLAG) {
         let size = 3 / 4;
-        context.drawImage(styles.image.flag, -size / 2, -size / 2, size, size);
+        context.drawImage(styles.image.flag, -size / 2 + offset, -size / 2 + offset, size, size);
     }
     else if (tile == TILE.MAYBE) {
         let size = 1 / 2;
-        context.drawImage(styles.image.maybe, -size / 2, -size / 2, size, size);
+        context.drawImage(styles.image.maybe, -size / 2 + offset, -size / 2 + offset, size, size);
     }
     else if (tile == TILE.BOMB) {
         let size = 3 / 4;
-        context.drawImage(styles.image.bomb, -size / 2, -size / 2, size, size);
+        context.drawImage(styles.image.bomb, -size / 2 + offset, -size / 2 + offset, size, size);
     }
     else if (typeof tile == "number" && tile != 0) {
+        outlineTile(x, y, context);
+        context.translate(offset, offset);
         context.scale(1 / option.scale, 1 / option.scale);
-        context.fillStyle = "black";
-        context.lineWidth = 1;
-        context.font = "600 24px Inter";
+        context.fillStyle = styles.colour.numbers[tile];
+        context.font = "800 32px Inter";
         context.textAlign = "center";
         context.textBaseline = "middle";
         context.fillText(tile.toString(), offset, offset);
     }
     context.restore();
+}
+function outlineTile(x, y, context) {
+    let thickness = 0.04;
+    let offset = thickness / 2;
+    context.strokeStyle = "#87af3a";
+    context.lineWidth = thickness;
+    context.lineCap = "butt";
+    context.beginPath();
+    let north_unrevealed = (y > 1 && typeof tiles[(y - 1) * width + x] != "number");
+    let northEast_unrevealed = (y > 1 && x < width - 1 && typeof tiles[(y - 1) * width + x + 1] != "number");
+    let east_unrevealed = (x < width - 1 && typeof tiles[y * width + x + 1] != "number");
+    let southEast_unrevealed = (y < height - 1 && x < width - 1 && typeof tiles[(y + 1) * width + x + 1] != "number");
+    let south_unrevealed = (y < height - 1 && typeof tiles[(y + 1) * width + x] != "number");
+    let southWest_unrevealed = (y < height - 1 && x > 1 && typeof tiles[(y + 1) * width + x - 1] != "number");
+    let west_unrevealed = (x > 1 && typeof tiles[y * width + x - 1] != "number");
+    let northWest_unrevealed = (y > 1 && x > 1 && typeof tiles[(y - 1) * width + x - 1] != "number");
+    if (north_unrevealed) {
+        context.moveTo(offset, offset);
+        context.lineTo(1 - offset, offset);
+    }
+    if (south_unrevealed) {
+        context.moveTo(offset, 1 - offset);
+        context.lineTo(1 - offset, 1 - offset);
+    }
+    if (west_unrevealed) {
+        context.moveTo(offset, offset);
+        context.lineTo(offset, 1 - offset);
+    }
+    if (east_unrevealed) {
+        context.moveTo(1 - offset, offset);
+        context.lineTo(1 - offset, 1 - offset);
+    }
+    if (!north_unrevealed && northEast_unrevealed && !east_unrevealed) {
+        context.moveTo(1 - offset, 0);
+        context.lineTo(1 - offset, offset);
+        context.lineTo(1, offset);
+    }
+    else if (north_unrevealed && east_unrevealed) {
+        context.moveTo(0.5, offset);
+        context.lineTo(1 - offset, offset);
+        context.lineTo(1 - offset, 0.5);
+    }
+    else if (!north_unrevealed && east_unrevealed) {
+        context.moveTo(1 - offset, offset);
+        context.lineTo(1 - offset, 0);
+    }
+    else if (north_unrevealed && !east_unrevealed) {
+        context.moveTo(1 - offset, offset);
+        context.lineTo(1, offset);
+    }
+    if (!east_unrevealed && southEast_unrevealed && !south_unrevealed) {
+        context.moveTo(1, 1 - offset);
+        context.lineTo(1 - offset, 1 - offset);
+        context.lineTo(1 - offset, 1);
+    }
+    else if (east_unrevealed && south_unrevealed) {
+        context.moveTo(1 - offset, 0.5);
+        context.lineTo(1 - offset, 1 - offset);
+        context.lineTo(0.5, 1 - offset);
+    }
+    else if (!east_unrevealed && south_unrevealed) {
+        context.moveTo(1 - offset, 1 - offset);
+        context.lineTo(1, 1 - offset);
+    }
+    else if (east_unrevealed && !south_unrevealed) {
+        context.moveTo(1 - offset, 1 - offset);
+        context.lineTo(1 - offset, 1);
+    }
+    if (!south_unrevealed && southWest_unrevealed && !west_unrevealed) {
+        context.moveTo(0, 1 - offset);
+        context.lineTo(offset, 1 - offset);
+        context.lineTo(offset, 1);
+    }
+    else if (south_unrevealed && west_unrevealed) {
+        context.moveTo(offset, 0.5);
+        context.lineTo(offset, 1 - offset);
+        context.lineTo(0.5, 1 - offset);
+    }
+    else if (!south_unrevealed && west_unrevealed) {
+        context.moveTo(offset, 1 - offset);
+        context.lineTo(offset, 1);
+    }
+    else if (south_unrevealed && !west_unrevealed) {
+        context.moveTo(0, 1 - offset);
+        context.lineTo(offset, 1 - offset);
+    }
+    if (!west_unrevealed && northWest_unrevealed && !north_unrevealed) {
+        context.moveTo(0, offset);
+        context.lineTo(offset, offset);
+        context.lineTo(offset, 0);
+    }
+    else if (west_unrevealed && north_unrevealed) {
+        context.moveTo(offset, 0.5);
+        context.lineTo(offset, offset);
+        context.lineTo(0.5, offset);
+    }
+    else if (!west_unrevealed && north_unrevealed) {
+        context.moveTo(0, offset);
+        context.lineTo(offset, offset);
+    }
+    else if (west_unrevealed && !north_unrevealed) {
+        context.moveTo(offset, 0);
+        context.lineTo(offset, offset);
+    }
+    context.stroke();
 }
 export function exploreTile(x, y, context, forceUpdate = false) {
     if (option.is_playing == false && forceUpdate == false)

@@ -7,13 +7,6 @@
 
 	--safe: #D7B899;
 	--safe-alt: #E5C29F;
-
-	--bomb-1: #DB3236;
-	--bomb-2: #F4840D;
-	--bomb-3: #F4C20D;
-	--bomb-4: #48E6F1;
-	--bomb-5: #B648F2;
-	--bomb-6: #ED44B5;
 }
 
 html, body {
@@ -35,8 +28,8 @@ body {
 	z-index: -1000000;
 	width: 100vw;
 	height: 100vh;
-	-webkit-touch-callout: none !important;
-	-webkit-user-select: none !important;
+	/* -webkit-touch-callout: none !important; */
+	/* -webkit-user-select: none !important; */
 	touch-action: none;
 }
 

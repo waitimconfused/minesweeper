@@ -1,5 +1,6 @@
 import * as map from "./map.js";
 const inputs = {
+    toggleMenu: document.getElementById("opt-toggle"),
     menu: document.getElementById("options"),
     newGame: document.getElementById("opt-reset"),
     sizeX: document.getElementById("opt-size-x"),
@@ -7,15 +8,13 @@ const inputs = {
     autoclear: document.getElementById("opt-autoclear")
 };
 function toggleMenu() {
-    let state = inputs.menu.hasAttribute("open");
+    let state = inputs.menu.hasAttribute("show");
     if (state == false)
-        inputs.menu.showModal();
+        inputs.menu.setAttribute("show", "");
     else
-        inputs.menu.close();
+        inputs.menu.removeAttribute("show");
 }
-inputs.menu.addEventListener("toggle", () => {
-    map.option.is_playing = !inputs.menu.hasAttribute("open");
-});
+inputs.toggleMenu.addEventListener("click", toggleMenu);
 document.addEventListener("keyup", (e) => {
     if (e.ctrlKey == false)
         return;
@@ -35,7 +34,7 @@ inputs.newGame.addEventListener("click", () => {
     sizeY = Math.max(sizeY, 8);
     localStorage.setItem("option-map-size", `${sizeX}x${sizeY}`);
     map.reset(sizeX, sizeY);
-    inputs.menu.close();
+    inputs.menu.removeAttribute("show");
 });
 inputs.autoclear.addEventListener("change", () => {
     let state = inputs.autoclear.checked;

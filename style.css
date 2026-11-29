@@ -1,5 +1,4 @@
 @import url("./fonts/Inter-Variable.css");
-@import url("./options.css");
 
 :root {
 	--unchecked: #A2D149;
@@ -13,6 +12,8 @@ html, body {
 	overscroll-behavior-y: none;
 	user-select: none;
 	overflow: hidden;
+	-webkit-touch-callout: none !important;
+	-webkit-user-select: none !important;
 }
 
 body {
@@ -28,14 +29,14 @@ body {
 	z-index: -1000000;
 	width: 100vw;
 	height: 100vh;
-	/* -webkit-touch-callout: none !important; */
-	/* -webkit-user-select: none !important; */
 	touch-action: none;
 }
 
-#gameover, #win, #settings {
+#gameover, #win, #options {
+	box-sizing: border-box;
 	position: fixed;
 	top: 50%;
+	min-width: 250px;
 	left: 50%;
 	translate: -50% -50%;
 	display: flex;
@@ -45,13 +46,24 @@ body {
 	text-align: center;
 
 	background: color-mix(in srgb, var(--unchecked) 43.9%, transparent);
-
+	backdrop-filter: blur(5px);
+	
 	padding: 3rem;
 	border-radius: 1rem;
 	visibility: hidden;
 }
 
-#gameover[show], #win[show], #settings[show] {
+@media screen and (width < 500px) {
+	#gameover, #win, #options {
+		top: unset;
+		bottom: 32px;
+		translate: -50% 0;
+		min-width: calc( 100vw - 64px );
+		width: calc( 100vw - 64px );
+	}
+}
+
+#gameover[show], #win[show], #options[show] {
 	visibility: visible;
 }
 
@@ -59,30 +71,111 @@ body {
 	position: fixed;
 	top: 16px;
 	left: 50%;
+	width: max-content;
 	translate: -50% 0;
-	display: flex;
-	flex-direction: row;
-	gap: 16px;
-	align-items: center;
-	justify-items: center;
 	user-select: none;
 	transition: opacity, filter;
 	transition-duration: 300ms;
 	transition-timing-function: cubic-bezier(0.5,0,0,1);
 	pointer-events: none;
-
+	background: color-mix(in srgb, var(--unchecked) 43.9%, transparent);
+	backdrop-filter: blur(5px);
+	gap: 16px;
+	
 	opacity: 0.75;
-
+	font-family: monospace;
+	
 	&:hover {
 		opacity: 0.25;
 		filter: blur(3px);
 	}
 }
 
+#info, #info label {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-items: center;
+}
+
 section:not(.no-background) {
 	background-color: #00000071;
-	/* backdrop-filter: blur(10px) brightness(200%) hue-rotate(60deg); */
 	padding: 1rem 2rem;
 	border-radius: 2rem;
 	box-shadow: 0 0 20px 1px #0000001A, 0 0 0 2px #0000001A;
+}
+
+button {
+	background-color: var(--unchecked);
+	border: 4px solid #87AF3A;
+	padding: 8px 16px;
+	border-radius: 0px;
+	font: inherit;
+	color: inherit;
+}
+
+button:focus {
+	Outline: 4px dashed #ffffff80;
+}
+
+input[type=number] {
+	width: 4em;
+	font: inherit;
+	font-family: monospace;
+	background: var(--safe-alt);
+	border: 2px solid black;
+	border-radius: 8px;
+	padding: 4px;
+}
+
+input[role=switch] {
+	--time: 1s;
+	--dot-size: 21px;
+	--dot-margin: 4px;
+	position: relative;
+	appearance: none;
+	box-sizing: border-box;
+	border: 2px solid black;
+	box-sizing: content-box;
+	width: calc(var(--dot-size) * 3);
+	height: var(--dot-size);
+	padding: var(--dot-margin);
+	border-radius: 8px;
+	overflow: hidden;
+	background: var(--safe-alt);
+	transition: background 200ms;
+	cursor: pointer;
+
+	&:before {
+		content: "";
+		position: relative;
+		display: inline-block;
+		left: 0px;
+		width: var(--dot-size);
+		height: var(--dot-size);
+		background: #00000080;
+		border-radius: 4px;
+		transition: width, left, background;
+		transition-duration: 200ms;
+	}
+
+	&:checked {
+		background: var(--unchecked-alt);
+
+		&:before {
+			z-index: 1;
+			left: calc(100% - var(--dot-size));
+			background: #00000080;
+		}
+	}
+
+	&:active:not([disabled]) {
+		&:before {
+			width: calc(var(--dot-size) * 1.5);
+		}
+
+		&:checked:before {
+			left: calc(100% - var(--dot-size) * 1.5);
+		}
+	}
 }

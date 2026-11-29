@@ -24,8 +24,8 @@ const camera = {
         return actualZoom;
     },
     set zoom(value) {
-        value = Math.min(value, this.maxZoom);
         value = Math.max(value, this.minZoom);
+        value = Math.min(value, this.maxZoom);
         actualZoom = value;
     },
     get minZoom() {

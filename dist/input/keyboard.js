@@ -1,9 +1,7 @@
 import camera from "../camera.js";
-import { canvasTransformations } from "../index.js";
+import { canvasTransformations, html } from "../index.js";
 import * as map from "../map.js";
 import * as cursor from "../cursor.js";
-const reset = document.getElementById("reset");
-const playAgain = document.getElementById("again");
 const canvas = document.getElementById("screen");
 function button_keydown(e) {
     let key = e.key.toLowerCase();
@@ -19,8 +17,9 @@ function button_keydown(e) {
             break;
     }
 }
-reset.addEventListener("keydown", button_keydown);
-playAgain.addEventListener("keydown", button_keydown);
+for (let reset_button of html.reset) {
+    reset_button.addEventListener("keydown", button_keydown);
+}
 document.addEventListener("keydown", (e) => {
     camera.inputMethod = "keyboard";
     let nudge = 1 * camera.zoom;

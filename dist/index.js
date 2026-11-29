@@ -14,8 +14,7 @@ export const html = {
     gameoverScreen: document.getElementById("gameover"),
     gameoverScreen_score: document.getElementById("score"),
     winScreen: document.getElementById("win"),
-    reset: document.getElementById("reset"),
-    playAgain: document.getElementById("again")
+    reset: document.querySelectorAll("[role=reset]"),
 };
 export const canvasTransformations = {
     cameraToWorld: new DOMMatrix,
@@ -23,6 +22,7 @@ export const canvasTransformations = {
 };
 let size = (localStorage.getItem("option-map-size") ?? "16x16").split("x");
 map.reset(Number(size[0] ?? 16), Number(size[1] ?? 16));
+camera.zoom = Math.min((window.innerHeight - 64) / (map.height * map.option.scale), (window.innerWidth - 64) / (map.width * map.option.scale));
 var timestamp = performance.now();
 var delta = 0;
 function tick() {
@@ -144,15 +144,37 @@ export function loadImage(src) {
         image.addEventListener("load", () => resolve(image));
     });
 }
-html.reset.addEventListener("click", () => {
-    camera.x = (map.width * map.option.scale) / -2;
-    camera.y = (map.height * map.option.scale) / -2;
-    map.reset(map.width, map.height);
-});
-html.playAgain.addEventListener("click", () => {
-    map.reset(map.width, map.height);
-});
+for (let reset_button of html.reset) {
+    reset_button.addEventListener("click", () => {
+        camera.x = (map.width * map.option.scale) / -2;
+        camera.y = (map.height * map.option.scale) / -2;
+        map.reset(map.width, map.height);
+    });
+}
 window.addEventListener("resize", () => {
     section.redraw();
 });
+async function registerServiceWorker() {
+    if ("serviceWorker" in navigator) {
+        try {
+            const registration = await navigator.serviceWorker.register("/service-worker.js", {
+                scope: "/",
+            });
+            if (registration.installing) {
+                console.log("Service worker installing");
+            }
+            else if (registration.waiting) {
+                console.log("Service worker installed");
+            }
+            else if (registration.active) {
+                console.log("Service worker active");
+            }
+        }
+        catch (error) {
+            console.error(`Registration failed with ${error}`);
+        }
+    }
+}
+;
+registerServiceWorker();
 //# sourceMappingURL=index.js.map

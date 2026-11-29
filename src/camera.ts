@@ -2,7 +2,7 @@ import * as map from "./map.js";
 
 export type MouseButtons = "left" | "right" | "wheel" | "back" | "forward" | "eraser";
 
-var actualZoom = 1;
+var actualZoom: number = 1;
 
 const camera = {
 
@@ -33,10 +33,10 @@ const camera = {
 	get zoom(): number {
 		return actualZoom;
 	},
-
+	
 	set zoom(value: number) {
-		value = Math.min(value, this.maxZoom);
 		value = Math.max(value, this.minZoom);
+		value = Math.min(value, this.maxZoom);
 		actualZoom = value;
 	},
 

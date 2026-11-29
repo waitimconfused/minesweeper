@@ -18,6 +18,8 @@ function getGesture() {
     return { x, y, distance };
 }
 function pointerDown(event) {
+    if (event.target != html.canvas)
+        return;
     if (event.pointerType != "touch")
         return;
     camera.inputMethod = "touch";
@@ -71,11 +73,11 @@ function pointerUp(event) {
     fingerHoldStart = null;
     gesture = getGesture();
 }
-html.canvas.addEventListener("pointerdown", pointerDown);
-html.canvas.addEventListener("pointermove", pointerMove);
-html.canvas.addEventListener("pointerup", pointerUp);
-html.canvas.addEventListener("pointercancel", pointerUp);
-html.canvas.addEventListener("lostpointercapture", pointerUp);
+document.addEventListener("pointerdown", pointerDown);
+document.addEventListener("pointermove", pointerMove);
+document.addEventListener("pointerup", pointerUp);
+document.addEventListener("pointercancel", pointerUp);
+document.addEventListener("lostpointercapture", pointerUp);
 function holdFingers() {
     if (fingerHoldStart != null) {
         let fingerHoldDuration = performance.now() - fingerHoldStart;

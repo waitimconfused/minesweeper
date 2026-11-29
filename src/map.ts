@@ -341,7 +341,10 @@ export function exploreTile(x: number, y: number, context?: CanvasRenderingConte
 		html.gameoverScreen_score.innerText = "~" + (tilesDiscovered / tileCount * 100).toFixed(3).replace(/\.?0+$/, "") + "%";
 		
 		html.gameoverScreen.setAttribute("show", "true");
-		html.reset.focus();
+		if (camera.inputMethod == "keyboard") {
+			let reset_button = html.gameoverScreen.querySelector("[role=reset]") as HTMLButtonElement || undefined;
+			reset_button?.focus();
+		}
 		
 		option.is_playing = false;
 		camera.enabled = false;
@@ -488,7 +491,8 @@ export function checkForWin(): boolean {
 	if (tilesDiscovered != tiles.length - bombTileIndexes.length) return false;
 
 	html.winScreen.setAttribute("show", "true");
-	html.playAgain.focus();
+	let reset_button = html.winScreen.querySelector("[role=reset]") as HTMLButtonElement || undefined;
+	reset_button?.focus();
 
 	option.is_playing = false;
 	camera.enabled = false;

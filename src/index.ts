@@ -22,8 +22,7 @@ export const html = {
 
 	winScreen: document.getElementById("win") as HTMLElement,
 
-	reset: document.getElementById("reset") as HTMLButtonElement,
-	playAgain: document.getElementById("again") as HTMLButtonElement
+	reset: document.querySelectorAll("[role=reset]") as NodeListOf<HTMLButtonElement>,
 };
 
 export const canvasTransformations = {
@@ -38,6 +37,8 @@ map.reset(
 	Number(size[1] ?? 16)
 );
 
+camera.zoom = Math.min((window.innerHeight - 64) / (map.height * map.option.scale), (window.innerWidth - 64) / (map.width * map.option.scale));
+
 var timestamp = performance.now();
 var delta = 0;
 
@@ -45,10 +46,6 @@ function tick() {
 
 	let time = performance.now();
 	delta = time - timestamp;
-
-	// let scaling = window.devicePixelRatio ?? 1;
-	// let width = roundToNearest(canvas.clientWidth * scaling, 2);
-	// let height = roundToNearest(canvas.clientHeight * scaling, 2);
 
 	let width = roundToNearest(canvas.clientWidth, 2);
 	let height = roundToNearest(canvas.clientHeight, 2);
@@ -106,6 +103,7 @@ function tick() {
 		context.closePath();
 		context.stroke();
 	}
+
 
 	if (map.option.is_playing) cursor.draw(context);
 
@@ -197,16 +195,42 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
 	})
 }
 
-html.reset.addEventListener("click", () => {
-	camera.x = (map.width * map.option.scale) / -2;
-	camera.y = (map.height * map.option.scale) / -2;
-	map.reset(map.width, map.height);
-});
+for (let reset_button of html.reset) {
+	reset_button.addEventListener("click", () => {
+		camera.x = (map.width * map.option.scale) / -2;
+		camera.y = (map.height * map.option.scale) / -2;
+		map.reset(map.width, map.height);
+	});
 
-html.playAgain.addEventListener("click", () => {
-	map.reset(map.width, map.height);
-});
+}
 
 window.addEventListener("resize", () => {
 	section.redraw();
 })
+
+
+
+
+
+async function registerServiceWorker(){
+  if ("serviceWorker" in navigator) {
+    try {
+      const registration = await navigator.serviceWorker.register("/service-worker.js", {
+        scope: "/",
+      });
+      if (registration.installing) {
+        console.log("Service worker installing");
+      } else if (registration.waiting) {
+        console.log("Service worker installed");
+      } else if (registration.active) {
+        console.log("Service worker active");
+      }
+    } catch (error) {
+      console.error(`Registration failed with ${error}`);
+    }
+  }
+};
+
+// …
+
+registerServiceWorker();

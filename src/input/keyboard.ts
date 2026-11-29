@@ -1,10 +1,7 @@
 import camera from "../camera.js";
-import { canvasTransformations } from "../index.js";
+import { canvasTransformations, html } from "../index.js";
 import * as map from "../map.js";
 import * as cursor from "../cursor.js";
-
-const reset: HTMLButtonElement = document.getElementById("reset") as HTMLButtonElement;
-const playAgain: HTMLButtonElement = document.getElementById("again") as HTMLButtonElement;
 
 const canvas: HTMLCanvasElement = document.getElementById("screen") as HTMLCanvasElement;
 
@@ -26,8 +23,10 @@ function button_keydown(e: KeyboardEvent) {
 
 }
 
-reset.addEventListener("keydown", button_keydown);
-playAgain.addEventListener("keydown", button_keydown);
+
+for (let reset_button of html.reset) {
+	reset_button.addEventListener("keydown", button_keydown);
+}
 
 
 document.addEventListener("keydown", (e) => {

@@ -6,7 +6,8 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Minesweeper</title>
 	<link rel="stylesheet" href="./style.css">
-	<link rel="shortcut icon" href="./assets/favicon.svg" type="image/svg">
+	<link rel="shortcut icon" href="./assets/favicon.png" type="image/png">
+	<link rel="manifest" href="manifest.json" />
 </head>
 
 <body>
@@ -23,46 +24,46 @@
 	<section id="gameover">
 		<h1>Game Over!</h1>
 		<p>You were <code id="score">~0%</code> complete!</p>
-		<button id="reset">Play again</button>
+		<button role="reset">Play again</button>
 	</section>
 
-	<dialog id="options">
+	<section id="options">
 
 		<h1>Options</h1>
 
-		<button id="opt-reset">New Game</button>
-
+		
 		<div style="
 			display: flex;
 			flex-direction: row;
 			gap: 32px;
 			align-items: center;
-		">
+			">
 			<span>Game Size</span>
 			<input type="number" placeholder="16" min="8" name="width" id="opt-size-x">
 			<input type="number" placeholder="16" min="8" name="height" id="opt-size-y">
 		</div>
-
+		
 		<div style="
 			display: flex;
 			flex-direction: row;
 			gap: 32px;
 			align-items: center;
-		">
+			">
 			<label for="opt-autoclear">Autoclear</label>
 			<input type="checkbox" role="switch" name="autoclear" id="opt-autoclear">
 		</div>
-
-
-	</dialog>
+		
+		<button role="reset" id="opt-reset">New Game</button>
+		
+	</section>
 
 	<section id="win">
 		<h1>You win!</h1>
 		<p>You found all the bombs!</p>
-		<button id="again">Play again?</button>
+		<button role="reset">Play again?</button>
 	</section>
 
-	<button alt="Options-menu toggle" title="Options (ctrl+comma)" command="show-modal" commandfor="options" style="position:fixed; bottom:0; right:0; padding:24px 8px 8px 24px; border-radius:50px 0 0 0; background:none; backdrop-filter: blur(30px);">
+	<button alt="Options-menu toggle" title="Options (ctrl+comma)" id="opt-toggle" style="position:fixed; bottom:0; right:0; padding:24px 8px 8px 24px; border-radius:50px 0 0 0; background:none; border: none">
 		<img src="./assets/gear.svg">
 	</button>
 

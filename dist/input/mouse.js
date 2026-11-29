@@ -1,5 +1,6 @@
 import camera from "../camera.js";
 import * as cursor from "../cursor.js";
+import { html } from "../index.js";
 document.addEventListener("pointermove", (e) => {
     if (e.pointerType != "mouse")
         return;
@@ -8,6 +9,8 @@ document.addEventListener("pointermove", (e) => {
     camera.mouse.y = e.clientY;
 });
 document.addEventListener("pointerdown", (e) => {
+    if (e.target != html.canvas)
+        return;
     if (e.pointerType != "mouse")
         return;
     let mouseButtonNames = ["left", "right", "wheel", "back", "forward", "eraser"];
@@ -21,6 +24,8 @@ document.addEventListener("pointerdown", (e) => {
     camera.mouse.y = e.clientY;
 });
 document.addEventListener("pointerup", (e) => {
+    if (e.target != html.canvas)
+        return;
     if (e.pointerType != "mouse")
         return;
     let mouseButtonNames = ["left", "right", "wheel", "back", "forward", "eraser"];
@@ -79,6 +84,8 @@ function scrollEventCallback(e) {
     camera.zoom = Math.max(camera.zoom, camera.minZoom);
 }
 document.addEventListener("click", (e) => {
+    if (e.target != html.canvas)
+        return;
     if (camera.inputMethod != "mouse")
         return;
     if (!e.shiftKey)

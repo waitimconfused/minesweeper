@@ -320,7 +320,7 @@ export function exploreTile(x, y, context, forceUpdate = false) {
                 exploreTile(x, y, context, true);
             }
         }
-        else if (sumOfBombs == sumOfFlags) {
+        else if (sumOfBombs == sumOfFlags && option.autoclear) {
             for (let i = 0; i < neighbourIndexes.length; i++) {
                 let index = neighbourIndexes[i];
                 let tile = tiles[index];
@@ -345,8 +345,6 @@ export function exploreTile(x, y, context, forceUpdate = false) {
         drawTile(x, y, context);
     }
     html.tiles_shown.innerText = tilesDiscovered.toString();
-    if (option.autoclear == false)
-        return;
 }
 export function toggleFlag(x, y, context) {
     if (y < 0)

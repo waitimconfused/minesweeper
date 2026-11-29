@@ -5,14 +5,15 @@ import { html } from "../index.js";
 document.addEventListener("pointermove", (e) => {
 
 	if (e.pointerType != "mouse") return;
-	
+
 	camera.inputMethod = "mouse";
-	camera.mouse.x = e.clientX;
-	camera.mouse.y = e.clientY;
+
+	let mouse = toScreenSpace(e.clientX, e.clientY);
+	camera.mouse.x = mouse.x;
+	camera.mouse.y = mouse.y;
 });
 
 document.addEventListener("pointerdown", (e) => {
-	if (e.target != html.canvas) return;
 	if (e.pointerType != "mouse") return;
 	let mouseButtonNames: MouseButtons[] = ["left", "right", "wheel", "back", "forward", "eraser"];
 	
@@ -22,11 +23,12 @@ document.addEventListener("pointerdown", (e) => {
 	}
 	
 	if (camera.inputMethod != "mouse") return;
-	camera.mouse.x = e.clientX;
-	camera.mouse.y = e.clientY;
+
+	let mouse = toScreenSpace(e.clientX, e.clientY);
+	camera.mouse.x = mouse.x;
+	camera.mouse.y = mouse.y;
 });
 document.addEventListener("pointerup", (e) => {
-	if (e.target != html.canvas) return;
 	if (e.pointerType != "mouse") return;
 	
 	let mouseButtonNames: MouseButtons[] = ["left", "right", "wheel", "back", "forward", "eraser"];
@@ -37,8 +39,10 @@ document.addEventListener("pointerup", (e) => {
 	}
 	
 	if (camera.inputMethod != "mouse") return;
-	camera.mouse.x = e.clientX;
-	camera.mouse.y = e.clientY;
+	
+	let mouse = toScreenSpace(e.clientX, e.clientY);
+	camera.mouse.x = mouse.x;
+	camera.mouse.y = mouse.y;
 });
 
 document.addEventListener("contextmenu", (e) => {
@@ -90,7 +94,6 @@ function scrollEventCallback(e: WheelEvent | KeyboardEvent) {
 }
 
 document.addEventListener("click", (e) => {
-	if (e.target != html.canvas) return;
 	if (camera.inputMethod != "mouse") return;
 
 	if (!e.shiftKey) cursor.click("reveal");
@@ -105,3 +108,11 @@ document.addEventListener("contextmenu", (e) => {
 	else cursor.click("maybe");
 
 });
+
+function toScreenSpace(x: number, y: number) {
+	let boundingBox = html.canvas.getBoundingClientRect();
+	return {
+		x: (x - boundingBox.left) / boundingBox.width * html.canvas.width,
+		y: (y - boundingBox.top) / boundingBox.height * html.canvas.height
+	}
+}

@@ -29,10 +29,10 @@ const camera = {
         actualZoom = value;
     },
     get minZoom() {
-        return 0.1;
+        return 0.1 * window.devicePixelRatio;
     },
     get maxZoom() {
-        return 1;
+        return 1 * window.devicePixelRatio;
     },
     async glideByOffset(x, y) {
         for (let i = 0; i < 4; i++) {

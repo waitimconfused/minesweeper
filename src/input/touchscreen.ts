@@ -32,19 +32,22 @@ function getGesture(): Gesture|null {
 }
 
 function pointerDown(event: PointerEvent) {
-	if (event.target != html.canvas) return;
+	if (event.target != document.body && event.target != html.canvas) return;
 	if (event.pointerType != "touch") return;
-
+	
 	camera.inputMethod = "touch";
-
+	
 	html.canvas.setPointerCapture(event.pointerId);
-
+	
 	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-
+	
 	if (pointers.size == 1) {
 		let points = [ ...pointers.values() ];
-		camera.mouse.x = points[0]!.x;
-		camera.mouse.y = points[0]!.y;
+		
+		let mouse = toScreenSpace(points[0]!);
+		camera.mouse.x = mouse.x;
+		camera.mouse.y = mouse.y;
+		
 		fingerHoldStart = performance.now();
 	} else {
 		fingerHoldStart = null;
@@ -54,45 +57,50 @@ function pointerDown(event: PointerEvent) {
 }
 
 function pointerMove(event: PointerEvent) {
+	if (event.target != document.body && event.target != html.canvas) return;
 	if (event.pointerType != "touch") return; 
 	if (!pointers.has(event.pointerId)) return;
-
+	
 	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-
 	let points = [ ...pointers.values() ];
-	camera.mouse.x = points[0]!.x;
-	camera.mouse.y = points[0]!.y;
-
+	
+	let mouse = toScreenSpace(points[0]!);
+	camera.mouse.x = mouse.x;
+	camera.mouse.y = mouse.y;
+	
 	fingerHoldStart = null;
 	let current = getGesture();
-
+	
 	if (!current || !gesture) {
 		gesture = current;
 		return;
 	}
-
+	
 	let zoomFactor = current.distance / gesture.distance;
-
+	
 	let newScale = Math.max(
 		camera.minZoom,
 		Math.min(camera.maxZoom, camera.zoom * zoomFactor)
 	);
-
-	let worldX = (gesture.x - html.canvas.width / 2) / camera.zoom - camera.x;
-	let worldY = (gesture.y - html.canvas.height / 2) / camera.zoom - camera.y;
+	
+	let screenSpaceGesture = toScreenSpace(gesture);
+	let screenSpaceCurrent = toScreenSpace(current);
+	
+	let worldX = (screenSpaceGesture.x - html.canvas.width / 2) / camera.zoom - camera.x;
+	let worldY = (screenSpaceGesture.y - html.canvas.height / 2) / camera.zoom - camera.y;
 	
 	camera.zoom = newScale;
-
-	camera.x = (current.x - html.canvas.width / 2) / newScale - worldX;
-	camera.y = (current.y - html.canvas.height / 2) / newScale - worldY;
-
+	
+	camera.x = (screenSpaceCurrent.x - html.canvas.width / 2) / newScale - worldX;
+	camera.y = (screenSpaceCurrent.y - html.canvas.height / 2) / newScale - worldY;
+	
 	gesture = current;
 }
 
 function pointerUp(event: PointerEvent) {
-
+	if (event.target != document.body && event.target != html.canvas) return;
 	if (event.pointerType != "touch") return;
-
+	
 	pointers.delete(event.pointerId);
 	
 	if (pointers.size == 0 && fingerHoldStart) {
@@ -101,7 +109,7 @@ function pointerUp(event: PointerEvent) {
 			cursor.click("reveal");
 		}
 	}
-	
+
 
 	fingerHoldStart = null;
 
@@ -115,6 +123,13 @@ document.addEventListener("pointercancel", pointerUp);
 document.addEventListener("lostpointercapture", pointerUp);
 
 
+function toScreenSpace(pointer: Pointer) {
+	let boundingBox = html.canvas.getBoundingClientRect();
+	return {
+		x: (pointer.x - boundingBox.left) / boundingBox.width * html.canvas.width,
+		y: (pointer.y - boundingBox.top) / boundingBox.height * html.canvas.height
+	}
+}
 
 function holdFingers() {
 

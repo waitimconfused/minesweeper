@@ -394,7 +394,7 @@ export function exploreTile(x: number, y: number, context?: CanvasRenderingConte
 
 				exploreTile(x, y, context, true);
 			}
-		} else if (sumOfBombs == sumOfFlags) {
+		} else if (sumOfBombs == sumOfFlags && option.autoclear) {
 
 			for (let i = 0; i < neighbourIndexes.length; i++) {
 				let index = neighbourIndexes[i]!;
@@ -425,8 +425,6 @@ export function exploreTile(x: number, y: number, context?: CanvasRenderingConte
 	}
 
 	html.tiles_shown.innerText = tilesDiscovered.toString();
-
-	if (option.autoclear == false) return;
 
 }
 

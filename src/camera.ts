@@ -41,11 +41,11 @@ const camera = {
 	},
 
 	get minZoom(): number {
-		return 0.1;
+		return 0.1 * window.devicePixelRatio;
 	},
 
 	get maxZoom(): number {
-		return 1;
+		return 1 * window.devicePixelRatio;
 	},
 
 	async glideByOffset(x: number, y: number) {

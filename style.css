@@ -14,6 +14,12 @@ html, body {
 	overflow: hidden;
 	-webkit-touch-callout: none !important;
 	-webkit-user-select: none !important;
+	padding: 0;
+	margin: 0;
+	touch-action: none;
+
+	width: 100vw;
+	height: 100vh;
 }
 
 body {
@@ -32,7 +38,7 @@ body {
 	touch-action: none;
 }
 
-#gameover, #win, #options {
+.menu {
 	box-sizing: border-box;
 	position: fixed;
 	top: 50%;
@@ -53,34 +59,25 @@ body {
 	visibility: hidden;
 }
 
-@media screen and (width < 500px) {
-	#gameover, #win, #options {
-		top: unset;
-		bottom: 32px;
-		translate: -50% 0;
-		min-width: calc( 100vw - 64px );
-		width: calc( 100vw - 64px );
-	}
-}
-
-#gameover[show], #win[show], #options[show] {
+.menu[show] {
 	visibility: visible;
 }
 
 #info {
+	box-sizing: border-box;
 	position: fixed;
-	top: 16px;
+	top: calc(16px + env(safe-area-inset-top));
 	left: 50%;
-	width: max-content;
+	min-width: max-content;
 	translate: -50% 0;
-	user-select: none;
+	/* user-select: none; */
 	transition: opacity, filter;
 	transition-duration: 300ms;
 	transition-timing-function: cubic-bezier(0.5,0,0,1);
 	pointer-events: none;
 	background: color-mix(in srgb, var(--unchecked) 43.9%, transparent);
 	backdrop-filter: blur(5px);
-	gap: 16px;
+	gap: 20%;
 	
 	opacity: 0.75;
 	font-family: monospace;
@@ -92,14 +89,18 @@ body {
 }
 
 #info, #info label {
+	min-width: max-content;
 	display: flex;
 	flex-direction: row;
 	align-items: center;
-	justify-items: center;
+	justify-content: center;
+}
+
+#info label img {
+	margin-right: 8px;
 }
 
 section:not(.no-background) {
-	background-color: #00000071;
 	padding: 1rem 2rem;
 	border-radius: 2rem;
 	box-shadow: 0 0 20px 1px #0000001A, 0 0 0 2px #0000001A;
@@ -116,6 +117,20 @@ button {
 
 button:focus {
 	Outline: 4px dashed #ffffff80;
+}
+
+#opt-toggle {
+	position:fixed;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	bottom: max(env(safe-area-inset-bottom), env(safe-area-inset-right));
+	right: max(env(safe-area-inset-bottom), env(safe-area-inset-right));
+	padding: 13px;
+	border-radius: 50px;
+	background:none;
+	border: none
 }
 
 input[type=number] {
@@ -178,4 +193,28 @@ input[role=switch] {
 			left: calc(100% - var(--dot-size) * 1.5);
 		}
 	}
+}
+
+@media screen and (width < 500px) {
+	.menu {
+		top: unset;
+		bottom: 32px;
+		translate: -50% 0;
+		min-width: calc( 100vw - 64px );
+		width: calc( 100vw - 64px );
+	}
+
+	#info {
+		top: unset;
+		max-width: calc( 100vw - 64px );
+		bottom: env(safe-area-inset-bottom);
+	}
+
+	body:has(.menu[show]) #info {
+		display: none;
+	}
+
+	/* #opt-toggle {
+		display: none;
+	} */
 }

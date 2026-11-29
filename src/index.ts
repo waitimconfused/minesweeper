@@ -47,8 +47,8 @@ function tick() {
 	let time = performance.now();
 	delta = time - timestamp;
 
-	let width = roundToNearest(canvas.clientWidth, 2);
-	let height = roundToNearest(canvas.clientHeight, 2);
+	let width = roundToNearest(canvas.clientWidth * window.devicePixelRatio, 2);
+	let height = roundToNearest(canvas.clientHeight * window.devicePixelRatio, 2);
 
 	let forceRedraw = false;
 

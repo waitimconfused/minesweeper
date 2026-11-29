@@ -3,11 +3,13 @@
 
 <head>
 	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=false"> 
 	<title>Minesweeper</title>
 	<link rel="stylesheet" href="./style.css">
 	<link rel="shortcut icon" href="./assets/favicon.png" type="image/png">
 	<link rel="manifest" href="manifest.json" />
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 
 <body>
@@ -21,13 +23,13 @@
 				id="tile-count">0</span></label>
 	</section>
 
-	<section id="gameover">
+	<section id="gameover" class="menu">
 		<h1>Game Over!</h1>
 		<p>You were <code id="score">~0%</code> complete!</p>
 		<button role="reset">Play again</button>
 	</section>
 
-	<section id="options">
+	<section id="options" class="menu">
 
 		<h1>Options</h1>
 
@@ -57,13 +59,13 @@
 		
 	</section>
 
-	<section id="win">
+	<section id="win" class="menu">
 		<h1>You win!</h1>
 		<p>You found all the bombs!</p>
 		<button role="reset">Play again?</button>
 	</section>
 
-	<button alt="Options-menu toggle" title="Options (ctrl+comma)" id="opt-toggle" style="position:fixed; bottom:0; right:0; padding:24px 8px 8px 24px; border-radius:50px 0 0 0; background:none; border: none">
+	<button alt="Options-menu toggle" title="Options (ctrl+comma)" id="opt-toggle">
 		<img src="./assets/gear.svg">
 	</button>
 

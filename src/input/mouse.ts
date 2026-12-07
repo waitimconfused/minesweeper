@@ -3,8 +3,8 @@ import * as cursor from "../cursor.js";
 import { html } from "../index.js";
 
 document.addEventListener("pointermove", (e) => {
-
 	if (e.pointerType != "mouse") return;
+	if (e.target != document.body && e.target != html.canvas) return;
 
 	camera.inputMethod = "mouse";
 
@@ -15,6 +15,8 @@ document.addEventListener("pointermove", (e) => {
 
 document.addEventListener("pointerdown", (e) => {
 	if (e.pointerType != "mouse") return;
+	if (e.target != document.body && e.target != html.canvas) return;
+
 	let mouseButtonNames: MouseButtons[] = ["left", "right", "wheel", "back", "forward", "eraser"];
 	
 	for (let buttonName of mouseButtonNames) {
@@ -30,6 +32,7 @@ document.addEventListener("pointerdown", (e) => {
 });
 document.addEventListener("pointerup", (e) => {
 	if (e.pointerType != "mouse") return;
+	if (e.target != document.body && e.target != html.canvas) return;
 	
 	let mouseButtonNames: MouseButtons[] = ["left", "right", "wheel", "back", "forward", "eraser"];
 	
@@ -95,14 +98,15 @@ function scrollEventCallback(e: WheelEvent | KeyboardEvent) {
 
 document.addEventListener("click", (e) => {
 	if (camera.inputMethod != "mouse") return;
+	if (e.target != document.body && e.target != html.canvas) return;
 
 	if (!e.shiftKey) cursor.click("reveal");
 	else cursor.click("maybe");
 });
 
 document.addEventListener("contextmenu", (e) => {
-
 	if (camera.inputMethod != "mouse") return;
+	if (e.target != document.body && e.target != html.canvas) return;
 
 	if (!e.shiftKey) cursor.click("flag");
 	else cursor.click("maybe");

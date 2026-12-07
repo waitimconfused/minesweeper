@@ -55,8 +55,8 @@ function needsUpdate() {
         section_topLeft.y > 0 ||
         section_bottomRight.y < html.canvas.height ||
         false);
-    let cameraHasMoved = (Math.abs(previousCamera.x - camera.x) > (map.option.scale * padding.horizontal) * camera.zoom ||
-        Math.abs(previousCamera.y - camera.y) > (map.option.scale * padding.vertical) * camera.zoom);
+    let cameraHasMoved = (Math.abs(previousCamera.x - camera.x) > map.option.scale * camera.zoom ||
+        Math.abs(previousCamera.y - camera.y) > map.option.scale * camera.zoom);
     let cameraZoomChanged = Math.abs(previousCamera.zoom - camera.zoom) > 0.1;
     if ((is_revealingSpace && cameraHasMoved) ||
         cameraZoomChanged) {

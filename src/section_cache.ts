@@ -83,8 +83,8 @@ function needsUpdate() {
 
 
 	let cameraHasMoved = (
-		Math.abs(previousCamera.x - camera.x) > map.option.scale * camera.zoom ||
-		Math.abs(previousCamera.y - camera.y) > map.option.scale * camera.zoom
+		Math.abs(previousCamera.x - camera.x) > map.option.scale ||
+		Math.abs(previousCamera.y - camera.y) > map.option.scale
 	);
 
 	let cameraZoomChanged = Math.abs(previousCamera.zoom - camera.zoom) > 0.1;

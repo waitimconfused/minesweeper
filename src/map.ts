@@ -180,17 +180,19 @@ export function drawTile(x: number, y: number, context: CanvasRenderingContext2D
 		context.fill();
 		context.drawImage(styles.image.bomb, -size / 2 + offset, -size / 2 + offset, size, size);
 	}
-	else if (typeof tile == "number" && tile != 0) {
+	else if (typeof tile == "number") {
 		
 		outlineTile(x, y, context);
 		
-		context.translate(offset, offset);
-		context.scale(1 / option.scale, 1 / option.scale);
-		context.fillStyle = styles.colour.numbers[tile]!;
-		context.font = "800 32px Inter"
-		context.textAlign = "center";
-		context.textBaseline = "middle";
-		context.fillText(tile.toString(), offset, offset);
+		if (tile != 0) {
+			context.translate(offset, offset);
+			context.scale(1 / option.scale, 1 / option.scale);
+			context.fillStyle = styles.colour.numbers[tile]!;
+			context.font = "800 32px Inter"
+			context.textAlign = "center";
+			context.textBaseline = "middle";
+			context.fillText(tile.toString(), offset, offset);
+		}
 
 	}
 
@@ -381,31 +383,26 @@ export function exploreTile(x: number, y: number, context?: CanvasRenderingConte
 
 		tiles[index] = sumOfBombs;
 
-		if (sumOfBombs == 0) {
-
+		if (option.autoclear && (sumOfBombs == 0 || sumOfBombs == sumOfFlags)) {
 			for (let i = 0; i < neighbourIndexes.length; i++) {
 				let index = neighbourIndexes[i]!;
 				let tile = tiles[index];
-
+	
 				if (tile != TILE.UNSET && tile != TILE.MAYBE) continue;
-
+	
 				let y = Math.floor(index / width);
 				let x = index % width;
-
+	
 				exploreTile(x, y, context, true);
 			}
-		} else if (sumOfBombs == sumOfFlags && option.autoclear) {
-
+		} else if (context) {
 			for (let i = 0; i < neighbourIndexes.length; i++) {
 				let index = neighbourIndexes[i]!;
-				let tile = tiles[index];
-
-				if (tile != TILE.UNSET && tile != TILE.MAYBE) continue;
-
+	
 				let y = Math.floor(index / width);
 				let x = index % width;
-
-				exploreTile(x, y, context, true);
+	
+				drawTile(x, y, context);
 			}
 		}
 	}

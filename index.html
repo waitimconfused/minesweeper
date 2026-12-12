@@ -66,12 +66,12 @@
 			.then((response) => {
 				if (response.ok == false) {
 					console.warn("Failed to get hash ID. If running locally, everything is OK :)");
-					return new Promise((resolve)=>resolve({ hash: "none" }))
+					return new Promise((resolve)=>resolve({ hash: "??????" }))
 				}
 				return response.json();
 			})
 			.then((data)=> {
-				text.textContent = data.hash;
+				text.textContent = data.hash.slice(0, 3) + " " + data.hash.slice(3);
 			})
 		</script>
 		

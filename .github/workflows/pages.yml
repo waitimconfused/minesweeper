@@ -53,7 +53,7 @@ jobs:
 
       - name: Generate `hash.json`
         run: |
-          HASH=$(openssl rand -hex 4 | tr 'a-f' 'A-F')
+          HASH=$(openssl rand -hex 3 | tr 'a-f' 'A-F')
           echo "{\"hash\":\"$HASH\"}" > ./hash.json
       
       - name: Upload `hash.json`

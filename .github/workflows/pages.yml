@@ -36,7 +36,7 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: rm -rf ./dist && mkdir dist
-      - run: npx tsc --listEmitted
+      - run: npx tsc
       
       - name: Upload TypeScript Output
         uses: actions/upload-artifact@v4

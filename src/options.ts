@@ -20,9 +20,13 @@ function toggleMenu() {
 inputs.toggleMenu.addEventListener("click", toggleMenu);
 
 document.addEventListener("keyup", (e: KeyboardEvent) => {
+	if (e.key == "Escape") {
+		inputs.menu.removeAttribute("show");
+	}
 
 	if (e.ctrlKey == false) return;
 	if (e.key != ",") return;
+	
 
 	toggleMenu();
 
@@ -35,7 +39,15 @@ inputs.sizeX.addEventListener("input", () => {
 	inputs.sizeY.setAttribute("placeholder", inputs.sizeX.value || inputs.sizeX.placeholder);
 });
 
-inputs.newGame.addEventListener("click", () => {
+inputs.newGame.addEventListener("click", newGame);
+inputs.sizeX.addEventListener("keyup", (e) => {
+	if (e.key == "Enter") newGame();
+});
+inputs.sizeY.addEventListener("keyup", (e) => {
+	if (e.key == "Enter") newGame();
+});
+
+function newGame() {
 
 	let sizeX = inputs.sizeX.valueAsNumber || 16;
 	let sizeY = inputs.sizeY.valueAsNumber || sizeX;
@@ -48,7 +60,9 @@ inputs.newGame.addEventListener("click", () => {
 	map.reset(sizeX, sizeY);
 	inputs.menu.removeAttribute("show");
 
-});
+	inputs.sizeX.placeholder = sizeX.toString();
+	inputs.sizeY.placeholder = sizeY.toString();
+}
 
 inputs.autoclear.addEventListener("change", () => {
 

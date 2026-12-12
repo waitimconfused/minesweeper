@@ -56,6 +56,23 @@
 		</div>
 		
 		<button role="reset" id="opt-reset">New Game</button>
+
+		<small><pre>build-id: <span id="build-id"></span></pre></small>
+
+		<script>
+			fetch("./hash.json")
+			.then((response) => {
+				if (response.ok == false) {
+					return new Promise((resolve)=>resolve({ hash: "local" }))
+				}
+				return response.json();
+			})
+			.then((data)=> {
+				let build_id = document.getElementById("build-id");
+				let text = document.createTextNode(data.hash);
+				build_id.replaceWith(text);
+			});
+		</script>
 		
 	</section>
 

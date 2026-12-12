@@ -330,6 +330,8 @@ export function exploreTile(x: number, y: number, context?: CanvasRenderingConte
 
 	
 	if (tiles[index] == TILE.FLAG) return;
+
+	let hasLost = false;
 	
 	// If tile is a bomb
 	if (bombTileIndexes.includes(index)) {
@@ -350,6 +352,8 @@ export function exploreTile(x: number, y: number, context?: CanvasRenderingConte
 			let reset_button = html.gameoverScreen.querySelector("[role=reset]") as HTMLButtonElement || undefined;
 			reset_button?.focus();
 		}
+
+		hasLost = true;
 		
 		option.is_playing = false;
 		camera.enabled = false;
@@ -411,7 +415,7 @@ export function exploreTile(x: number, y: number, context?: CanvasRenderingConte
 		}
 	}
 	
-	checkForWin();
+	if (hasLost == false) checkForWin();
 
 	if (context) {
 		drawTile(x, y - 1, context);
@@ -446,7 +450,6 @@ export function toggleFlag(x: number, y: number, context?: CanvasRenderingContex
 	}
 
 	html.flags_used.innerText = flagsUsed.toString();
-	checkForWin();
 
 	if (context) drawTile(x, y, context);
 

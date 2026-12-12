@@ -1,4 +1,5 @@
 import camera from "./camera.js";
+import * as cursor from "./cursor.js";
 import { html, loadImage } from "./index.js";
 import * as section from "./section_cache.js"
 
@@ -111,6 +112,7 @@ export async function reset(count_x: number, count_y: number) {
 	
 	option.is_playing = true;
 	camera.enabled = true;
+	cursor.input.enabled = true;
 
 }
 
@@ -341,15 +343,17 @@ export function exploreTile(x: number, y: number, context?: CanvasRenderingConte
 		
 		let tileCount = tiles.length - bombTileIndexes.length;
 		html.gameoverScreen_score.innerText = "~" + (tilesDiscovered / tileCount * 100).toFixed(3).replace(/\.?0+$/, "") + "%";
-		
+	
+
 		html.gameoverScreen.setAttribute("show", "true");
-		if (camera.inputMethod == "keyboard") {
+		if (cursor.input.method == "keyboard") {
 			let reset_button = html.gameoverScreen.querySelector("[role=reset]") as HTMLButtonElement || undefined;
 			reset_button?.focus();
 		}
 		
 		option.is_playing = false;
 		camera.enabled = false;
+		cursor.input.enabled = false;
 		
 		// camera.glideByZoom(-0.5);
 		

@@ -1,22 +1,13 @@
 import * as map from "./map.js";
 
-export type MouseButtons = "left" | "right" | "wheel" | "back" | "forward" | "eraser";
-
 var actualZoom: number = 1;
 
 const camera = {
 
 	enabled: false,
 
-	inputMethod: "mouse" as "mouse" | "keyboard" | "touch",
-
 	x: 0,
 	y: 0,
-
-	mouse: {
-		x: 0,
-		y: 0,
-	},
 
 	buttons: {
 		left: false,

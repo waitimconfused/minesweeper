@@ -35,7 +35,7 @@ function pointerDown(event: PointerEvent) {
 	if (event.target != document.body && event.target != html.canvas) return;
 	if (event.pointerType != "touch") return;
 	
-	camera.inputMethod = "touch";
+	cursor.input.method = "touch";
 	
 	html.canvas.setPointerCapture(event.pointerId);
 	
@@ -45,8 +45,8 @@ function pointerDown(event: PointerEvent) {
 		let points = [ ...pointers.values() ];
 		
 		let mouse = toScreenSpace(points[0]!);
-		camera.mouse.x = mouse.x;
-		camera.mouse.y = mouse.y;
+		cursor.position.x = mouse.x;
+		cursor.position.y = mouse.y;
 		
 		fingerHoldStart = performance.now();
 	} else {
@@ -65,8 +65,8 @@ function pointerMove(event: PointerEvent) {
 	let points = [ ...pointers.values() ];
 	
 	let mouse = toScreenSpace(points[0]!);
-	camera.mouse.x = mouse.x;
-	camera.mouse.y = mouse.y;
+	cursor.position.x = mouse.x;
+	cursor.position.y = mouse.y;
 	
 	fingerHoldStart = null;
 	let current = getGesture();
@@ -78,21 +78,23 @@ function pointerMove(event: PointerEvent) {
 	
 	let zoomFactor = current.distance / gesture.distance;
 	
-	let newScale = Math.max(
-		camera.minZoom,
-		Math.min(camera.maxZoom, camera.zoom * zoomFactor)
-	);
-	
-	let screenSpaceGesture = toScreenSpace(gesture);
-	let screenSpaceCurrent = toScreenSpace(current);
-	
-	let worldX = (screenSpaceGesture.x - html.canvas.width / 2) / camera.zoom - camera.x;
-	let worldY = (screenSpaceGesture.y - html.canvas.height / 2) / camera.zoom - camera.y;
-	
-	camera.zoom = newScale;
-	
-	camera.x = (screenSpaceCurrent.x - html.canvas.width / 2) / newScale - worldX;
-	camera.y = (screenSpaceCurrent.y - html.canvas.height / 2) / newScale - worldY;
+	if (camera.enabled) {
+		let newScale = Math.max(
+			camera.minZoom,
+			Math.min(camera.maxZoom, camera.zoom * zoomFactor)
+		);
+		
+		let screenSpaceGesture = toScreenSpace(gesture);
+		let screenSpaceCurrent = toScreenSpace(current);
+		
+		let worldX = (screenSpaceGesture.x - html.canvas.width / 2) / camera.zoom - camera.x;
+		let worldY = (screenSpaceGesture.y - html.canvas.height / 2) / camera.zoom - camera.y;
+		
+		camera.zoom = newScale;
+		
+		camera.x = (screenSpaceCurrent.x - html.canvas.width / 2) / newScale - worldX;
+		camera.y = (screenSpaceCurrent.y - html.canvas.height / 2) / newScale - worldY;
+	}
 	
 	gesture = current;
 }

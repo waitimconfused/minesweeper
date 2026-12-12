@@ -1,51 +1,48 @@
-import camera, { MouseButtons } from "../camera.js";
+import camera from "../camera.js";
 import * as cursor from "../cursor.js";
 import { html } from "../index.js";
+
 
 document.addEventListener("pointermove", (e) => {
 	if (e.pointerType != "mouse") return;
 	if (e.target != document.body && e.target != html.canvas) return;
 
-	camera.inputMethod = "mouse";
+	cursor.input.method = "mouse";
 
 	let mouse = toScreenSpace(e.clientX, e.clientY);
-	camera.mouse.x = mouse.x;
-	camera.mouse.y = mouse.y;
+	cursor.position.x = mouse.x;
+	cursor.position.y = mouse.y;
 });
 
 document.addEventListener("pointerdown", (e) => {
 	if (e.pointerType != "mouse") return;
 	if (e.target != document.body && e.target != html.canvas) return;
 
-	let mouseButtonNames: MouseButtons[] = ["left", "right", "wheel", "back", "forward", "eraser"];
-	
-	for (let buttonName of mouseButtonNames) {
-		let isPressed = Boolean(e.buttons & (1 << mouseButtonNames.indexOf(buttonName)));
+	for (let buttonName of cursor.mouseButtons) {
+		let isPressed = Boolean(e.buttons & (1 << cursor.mouseButtons.indexOf(buttonName)));
 		camera.buttons[buttonName] = isPressed;
 	}
 	
-	if (camera.inputMethod != "mouse") return;
+	if (cursor.input.method != "mouse") return;
 
 	let mouse = toScreenSpace(e.clientX, e.clientY);
-	camera.mouse.x = mouse.x;
-	camera.mouse.y = mouse.y;
+	cursor.position.x = mouse.x;
+	cursor.position.y = mouse.y;
 });
 document.addEventListener("pointerup", (e) => {
 	if (e.pointerType != "mouse") return;
 	if (e.target != document.body && e.target != html.canvas) return;
 	
-	let mouseButtonNames: MouseButtons[] = ["left", "right", "wheel", "back", "forward", "eraser"];
-	
-	for (let buttonName of mouseButtonNames) {
-		let isPressed = Boolean(e.buttons & (1 << mouseButtonNames.indexOf(buttonName)));
+	for (let buttonName of cursor.mouseButtons) {
+		let isPressed = Boolean(e.buttons & (1 << cursor.mouseButtons.indexOf(buttonName)));
 		camera.buttons[buttonName] = isPressed;
 	}
 	
-	if (camera.inputMethod != "mouse") return;
+	if (cursor.input.method != "mouse") return;
 	
 	let mouse = toScreenSpace(e.clientX, e.clientY);
-	camera.mouse.x = mouse.x;
-	camera.mouse.y = mouse.y;
+	cursor.position.x = mouse.x;
+	cursor.position.y = mouse.y;
 });
 
 document.addEventListener("contextmenu", (e) => {
@@ -59,7 +56,7 @@ function scrollEventCallback(e: WheelEvent | KeyboardEvent) {
 
 	if (e instanceof WheelEvent && e.ctrlKey) e.preventDefault();
 
-	if (e instanceof WheelEvent && camera.inputMethod == "mouse") {
+	if (e instanceof WheelEvent && cursor.input.method == "mouse") {
 		e.preventDefault();
 		if (e.ctrlKey) {
 			camera.zoom -= e.deltaY * camera.zoom / 200;
@@ -97,7 +94,7 @@ function scrollEventCallback(e: WheelEvent | KeyboardEvent) {
 }
 
 document.addEventListener("click", (e) => {
-	if (camera.inputMethod != "mouse") return;
+	if (cursor.input.method != "mouse") return;
 	if (e.target != document.body && e.target != html.canvas) return;
 
 	if (!e.shiftKey) cursor.click("reveal");
@@ -105,7 +102,7 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("contextmenu", (e) => {
-	if (camera.inputMethod != "mouse") return;
+	if (cursor.input.method != "mouse") return;
 	if (e.target != document.body && e.target != html.canvas) return;
 
 	if (!e.shiftKey) cursor.click("flag");

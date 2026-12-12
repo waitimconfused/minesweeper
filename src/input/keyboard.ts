@@ -31,12 +31,12 @@ for (let reset_button of html.reset) {
 
 document.addEventListener("keydown", (e) => {
 
-	camera.inputMethod = "keyboard";
+	cursor.input.method = "keyboard";
 
 	// Move mouse to center + a tiny tiny little bit (stabilization)
 	let nudge = 1 * camera.zoom;
-	camera.mouse.x = canvas.width / 2 + nudge;
-	camera.mouse.y = canvas.height / 2 + nudge;
+	cursor.position.x = canvas.width / 2 + nudge;
+	cursor.position.y = canvas.height / 2 + nudge;
 
 	let key = e.key;
 

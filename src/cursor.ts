@@ -1,34 +1,47 @@
-import { canvasTransformations, DEBUG } from "./index.js";
-import camera from "./camera.js";
+import { canvasTransformations } from "./index.js";
 import * as map from "./map.js";
 import * as section from "./section_cache.js";
 import { html} from "./index.js";
 
+export const mouseButtons = [ "left", "right", "wheel", "back", "forward", "eraser" ] as const;
+export type MouseButtons = typeof mouseButtons[number];
+
+export const position = { x: 0, y: 0 };
+export const input = {
+	method: "mouse" as "mouse" | "keyboard" | "touch",
+	enabled: false
+}
+
 var cursorTransformation: DOMMatrix | null = null;
+
+
+export function getWorldPosition() {
+	let domPoint = new DOMPoint(position.x, position.y);
+	domPoint = domPoint.matrixTransform(canvasTransformations.cameraToWorld);
+
+	return {
+		x: Math.floor(domPoint.x / map.option.scale),
+		y: Math.floor(domPoint.y / map.option.scale)
+	};
+}
 
 export function draw(context: CanvasRenderingContext2D) {
 
 	cursorTransformation = context.getTransform().inverse();
 	
-	if (camera.inputMethod == "touch") return;
+	if (input.method == "touch") return;
 
-	let domPoint = new DOMPoint(camera.mouse.x, camera.mouse.y);
-	domPoint = domPoint.matrixTransform(canvasTransformations.cameraToWorld);
-
-	let point = {
-		x: Math.floor(domPoint.x / map.option.scale),
-		y: Math.floor(domPoint.y / map.option.scale)
-	};
-
+	let point = getWorldPosition();
+	
 	context.strokeStyle = "white";
 	context.lineWidth = map.option.scale / 20;
 	context.globalAlpha = 0.5;
-
+	
 	context.setLineDash([20, 20]);
 	context.lineDashOffset = performance.now() / 100;
 	context.lineCap = "round";
 	context.lineJoin = "round";
-
+	
 	context.beginPath();
 	context.rect(
 		point.x * map.option.scale,
@@ -40,22 +53,13 @@ export function draw(context: CanvasRenderingContext2D) {
 	context.stroke();
 	context.globalAlpha = 1;
 
-	if (DEBUG) {
-		context.fillStyle = "black";
-		context.beginPath();
-		context.arc(domPoint.x, domPoint.y, 4, 0, Math.PI * 2);
-		context.closePath();
-		context.fill();
-	}
-
-
 }
 	
 export function click(type: "reveal" | "flag" | "maybe") {
 
-	if (map.option.is_playing == false) return;
+	if (input.enabled == false) return;
 
-	let domPoint = new DOMPoint(camera.mouse.x, camera.mouse.y);
+	let domPoint = new DOMPoint(position.x, position.y);
 	domPoint = domPoint.matrixTransform(cursorTransformation!);
 
 	let point = {

@@ -63,7 +63,7 @@
 			fetch("./hash.json")
 			.then((response) => {
 				if (response.ok == false) {
-					return new Promise((resolve)=>resolve({ hash: "local" }))
+					return new Promise((resolve)=>resolve({ hash: "none" }))
 				}
 				return response.json();
 			})

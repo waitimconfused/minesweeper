@@ -28,33 +28,40 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: 'npm'
-      - name: Install dependencies
-        run: npm ci
-      - name: Clear Destination directory
-        run: rm -rf ./dist && mkdir dist
-      - name: Compile TypeScript
-        run: npx tsc --noEmit
-      - uses: actions/upload-artifact@v4
+      - run: npm ci
+      - run: rm -rf ./dist && mkdir dist
+      - run: npx tsc --noEmit
+      
+      - name: Upload TypeScript Output
+        uses: actions/upload-artifact@v4
         with:
-          path: .
+          name: build-output
+          path: ./dist
+
 
   generate-hash:
-    needs: [build]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-            path: .
-      - name: Create hash.json
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate `hash.json`
         run: |
           HASH=$(openssl rand -hex 4 | tr 'a-f' 'A-F')
           echo "{\"hash\":\"$HASH\"}" > ./hash.json
+      
+      - name: Upload `hash.json`
+        uses: actions/upload-artifact@v4
+        with:
+          name: generate-hash-output
+          path: ./hash.json
+
 
   deploy:
     needs: [build, generate-hash]
@@ -65,17 +72,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Download artifact
+
+      - name: Download TypeScript Output
         uses: actions/download-artifact@v4
         with:
-            path: .
+          name: build-output
+          path: ./dist
+      
+      - name: Download `hash.json`
+        uses: actions/download-artifact@v4
+        with:
+          name: generate-hash-output
+          path: ./hash.json
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           # Upload entire repository
           path: '.'
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

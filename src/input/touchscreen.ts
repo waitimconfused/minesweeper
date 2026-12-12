@@ -57,7 +57,6 @@ function pointerDown(event: PointerEvent) {
 }
 
 function pointerMove(event: PointerEvent) {
-	if (event.target != document.body && event.target != html.canvas) return;
 	if (event.pointerType != "touch") return; 
 	if (!pointers.has(event.pointerId)) return;
 	
@@ -100,8 +99,6 @@ function pointerMove(event: PointerEvent) {
 }
 
 function pointerUp(event: PointerEvent) {
-	if (event.target != document.body && event.target != html.canvas) return;
-	if (event.pointerType != "touch") return;
 	
 	pointers.delete(event.pointerId);
 	

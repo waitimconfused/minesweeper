@@ -37,7 +37,7 @@ map.reset(
 	Number(size[1] ?? 16)
 );
 
-camera.zoom = Math.min((window.innerHeight - 64) / (map.height * map.option.scale), (window.innerWidth - 64) / (map.width * map.option.scale));
+camera.init();
 
 var timestamp = performance.now();
 var delta = 0;

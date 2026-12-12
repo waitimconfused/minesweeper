@@ -74,8 +74,10 @@ export function click(type: "reveal" | "flag" | "maybe") {
 
 		if (map.tilesDiscovered == 0) {
 
-			let autoclearInitialState = map.option.autoclear;
-			map.option.autoclear = true;
+			let autoclearInitialState_empty = map.option.autoclear.empty;
+			let autoclearInitialState_flag = map.option.autoclear.flag;
+			map.option.autoclear.empty = true;
+			map.option.autoclear.flag = true;
 
 			for (let y = 0; y < map.option.safeZone.height; y++) {
 
@@ -99,7 +101,8 @@ export function click(type: "reveal" | "flag" | "maybe") {
 			html.flag_count.innerText = String(map.bombTileIndexes.length);
 			
 			map.exploreTile(point.x, point.y, section.context);
-			map.option.autoclear = autoclearInitialState;
+			map.option.autoclear.empty = autoclearInitialState_empty;
+			map.option.autoclear.flag = autoclearInitialState_flag;
 		}
 
 		map.exploreTile(point.x, point.y, section.context);

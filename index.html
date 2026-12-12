@@ -28,11 +28,11 @@
 		<p>You were <code id="score">~0%</code> complete!</p>
 		<button role="reset">Play again</button>
 	</section>
-
+	
 	<section id="options" class="menu">
-
+		
 		<h1>Options</h1>
-
+		
 		
 		<div style="
 			display: flex;
@@ -45,35 +45,65 @@
 			<input type="number" placeholder="16" min="8" name="height" id="opt-size-y">
 		</div>
 		
-		<div style="
-			display: flex;
-			flex-direction: row;
-			gap: 32px;
-			align-items: center;
-			">
-			<label for="opt-autoclear">Autoclear</label>
-			<input type="checkbox" role="switch" name="autoclear" id="opt-autoclear">
-		</div>
+		<details>
+			<summary>Autoclear options</summary>
+			<div style="
+				display: flex;
+				flex-direction: row;
+				gap: 32px;
+				align-items: center;
+				justify-content: space-between;
+				">
+				<label for="opt-autoclear-empty">On empty tiles</label>
+				<input type="checkbox" role="switch" name="opt-autoclear-empty" id="opt-autoclear-empty">
+			</div>
+			<small style="opacity: 0.5; display: block; text-align: left;">
+				Revealing a tile that has no bombs, also reveals
+				neighboring tiles
+			</small>
+			
+			<div style="
+				display: flex;
+				flex-direction: row;
+				gap: 32px;
+				align-items: center;
+				justify-content: space-between;
+				">
+				<label for="opt-autoclear-flag">On neighbored flagged tiles</label>
+				<input type="checkbox" role="switch" name="opt-autoclear-flag" id="opt-autoclear-flag">
+			</div>
+			<small style="opacity: 0.5; display: block; text-align: left;">
+				Clicking on an already-revealed tile will
+				reveal all the non-flagged neiboring tiles, if
+				the number of flags around it are the same as
+				it's number of bombs
+			</small>
+		</details>
+		
 		
 		<button role="reset" id="opt-reset">New Game</button>
+		
+		<details>
+			<summary>Advanced</summary>
+			<small><pre>build-id: <span id="build-id"></span></pre></small>
+			<button id="opt-debug">Toggle Debug mode</button>
 
-		<small><pre>build-id: <span id="build-id"></span></pre></small>
-
-		<script>
-			let text = document.createTextNode("none");
-			document.getElementById("build-id").replaceWith(text);
-			fetch("./hash.json")
-			.then((response) => {
-				if (response.ok == false) {
-					console.warn("Failed to get hash ID. If running locally, everything is OK :)");
-					return new Promise((resolve)=>resolve({ hash: "??????" }))
-				}
-				return response.json();
-			})
-			.then((data)=> {
-				text.textContent = data.hash.slice(0, 3) + " " + data.hash.slice(3);
-			})
-		</script>
+			<script>
+				let text = document.createTextNode("none");
+				document.getElementById("build-id").replaceWith(text);
+				fetch("./hash.json")
+				.then((response) => {
+					if (response.ok == false) {
+						console.warn("Failed to get hash ID. If running locally, everything is OK :)");
+						return new Promise((resolve)=>resolve({ hash: "??????" }))
+					}
+					return response.json();
+				})
+				.then((data)=> {
+					text.textContent = data.hash.slice(0, 3) + " " + data.hash.slice(3);
+				})
+			</script>
+		</details>
 		
 	</section>
 

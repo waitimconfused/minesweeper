@@ -43,6 +43,7 @@ body {
 	position: fixed;
 	top: 50%;
 	min-width: 250px;
+	max-width: 450px;
 	left: 50%;
 	translate: -50% -50%;
 	display: flex;
@@ -104,6 +105,32 @@ section:not(.no-background) {
 	padding: 1rem 2rem;
 	border-radius: 2rem;
 	box-shadow: 0 0 20px 1px #0000001A, 0 0 0 2px #0000001A;
+}
+
+details summary {
+	position: relative;
+}
+details summary::marker {
+	content: "";
+}
+
+details summary::before {
+	content: "";
+	display: inline-block;
+	position: relative;
+	width: 8px;
+	height: 8px;
+	margin-right: 8px;
+	border-bottom-right-radius: 2px;
+	translate: 0 -4px;
+	/* background-color: red; */
+	box-shadow: inset -2px -2px 0 0 black;
+	transform: scale(1, 1) rotate(45deg);
+}
+
+details[open] summary::before {
+	translate: 0 0px;
+	transform: scale(1, -1) rotate(45deg);
 }
 
 button {

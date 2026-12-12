@@ -26,7 +26,10 @@ export var bombTileIndexes: number[] = [];
 
 export const option = {
 	is_playing: false,
-	autoclear: false,
+	autoclear: {
+		empty: false,
+		flag: false,
+	},
 	scale: 100,
 	safeZone: { width: 3, height: 3 }
 }
@@ -391,7 +394,11 @@ export function exploreTile(x: number, y: number, context?: CanvasRenderingConte
 
 		tiles[index] = sumOfBombs;
 
-		if (option.autoclear && (sumOfBombs == 0 || sumOfBombs == sumOfFlags)) {
+
+		if (
+			(option.autoclear.flag && sumOfBombs != 0 && sumOfBombs == sumOfFlags) ||
+			(option.autoclear.empty && sumOfBombs == 0)
+		) {
 			for (let i = 0; i < neighbourIndexes.length; i++) {
 				let index = neighbourIndexes[i]!;
 				let tile = tiles[index];

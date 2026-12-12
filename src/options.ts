@@ -7,7 +7,9 @@ const inputs = {
 
 	sizeX: document.getElementById("opt-size-x") as HTMLInputElement,
 	sizeY: document.getElementById("opt-size-y") as HTMLInputElement,
-	autoclear: document.getElementById("opt-autoclear") as HTMLInputElement
+
+	autoclear_empty: document.getElementById("opt-autoclear-empty") as HTMLInputElement,
+	autoclear_flag: document.getElementById("opt-autoclear-flag") as HTMLInputElement,
 }
 
 function toggleMenu() {
@@ -64,14 +66,15 @@ function newGame() {
 	inputs.sizeY.placeholder = sizeY.toString();
 }
 
-inputs.autoclear.addEventListener("change", () => {
-
-	let state = inputs.autoclear.checked;
-	map.option.autoclear = state;
-
-	localStorage.setItem("option-autoclear", String(state));
-
+inputs.autoclear_empty.addEventListener("change", () => {
+	map.option.autoclear.empty = inputs.autoclear_empty.checked;
+	localStorage.setItem("option-autoclear-empty", String(inputs.autoclear_empty.checked));
 });
 
-inputs.autoclear.checked = localStorage.getItem("option-autoclear") == "true";
-map.option.autoclear = inputs.autoclear.checked;
+inputs.autoclear_flag.addEventListener("change", () => {
+	map.option.autoclear.flag = inputs.autoclear_flag.checked;
+	localStorage.setItem("option-autoclear-flag", String(inputs.autoclear_flag.checked));
+});
+
+map.option.autoclear.empty = localStorage.getItem("option-autoclear-empty") == "true";
+map.option.autoclear.flag = localStorage.getItem("option-autoclear-flag") == "true";

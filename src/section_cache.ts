@@ -15,9 +15,7 @@ const previousCamera = { x: 0, y: 0, zoom: 0 };
 export function redraw(force: boolean = false) {
 
 	if (!force && !needsUpdate()) return;
-
-	console.log("REDRAW");
-
+	
 	let topLeftPoint = new DOMPoint(0, 0);
 	topLeftPoint = topLeftPoint.matrixTransform(canvasTransformations.cameraToWorld);
 

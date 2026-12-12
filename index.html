@@ -60,18 +60,19 @@
 		<small><pre>build-id: <span id="build-id"></span></pre></small>
 
 		<script>
+			let text = document.createTextNode("none");
+			document.getElementById("build-id").replaceWith(text);
 			fetch("./hash.json")
 			.then((response) => {
 				if (response.ok == false) {
+					console.warn("Failed to get hash ID. If running locally, everything is OK :)");
 					return new Promise((resolve)=>resolve({ hash: "none" }))
 				}
 				return response.json();
 			})
 			.then((data)=> {
-				let build_id = document.getElementById("build-id");
-				let text = document.createTextNode(data.hash);
-				build_id.replaceWith(text);
-			});
+				text.textContent = data.hash;
+			})
 		</script>
 		
 	</section>

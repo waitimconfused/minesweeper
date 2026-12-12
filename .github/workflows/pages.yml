@@ -83,7 +83,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: generate-hash-output
-          path: ./hash.json
+          path: ./
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

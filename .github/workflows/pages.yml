@@ -22,7 +22,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Delete
+        run: rm -rf ./dist/*
+      - name: Compile TypeScript
+        run: npx tsc --noEmit
+      - uses: actions/upload-artifact@v4
+        with:
+          path: .
+
+  generate-hash:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+            path: .
+      - name: Create hash.json
+        run: |
+          HASH=$(tr -dc 'A-Z0-9' < /dev/urandom | head -c 8)
+          echo "{\"hash\":\"$HASH\"}" > ./hash.json
+
   deploy:
     environment:
       name: github-pages
@@ -31,10 +63,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Create hash.json
-        run: |
-            HASH=$(tr -dc 'A-Z0-9' < /dev/urandom | head -c 8)
-            echo "{\"hash\":\"$HASH\"}" > ./hash.json
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+            path: .
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

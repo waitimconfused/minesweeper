@@ -71,7 +71,6 @@ body {
 	left: 50%;
 	min-width: max-content;
 	translate: -50% 0;
-	/* user-select: none; */
 	transition: opacity, filter;
 	transition-duration: 300ms;
 	transition-timing-function: cubic-bezier(0.5,0,0,1);
@@ -82,11 +81,6 @@ body {
 	
 	opacity: 0.75;
 	font-family: monospace;
-	
-	&:hover {
-		opacity: 0.25;
-		filter: blur(3px);
-	}
 }
 
 #info, #info label {

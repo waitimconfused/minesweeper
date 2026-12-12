@@ -31,7 +31,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - run: bash -c 'echo "{ \"hash\": \"$(tr -dc "A-Z0-9" < /dev/urandom | head -c 8)\" }" > ./hash.json'
+      - name: Create hash.json
+        run: bash -c 'echo "{ \"hash\": \"$(tr -dc "A-Z0-9" < /dev/urandom | head -c 8)\" }" > ./hash.json'
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

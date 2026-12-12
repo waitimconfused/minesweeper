@@ -215,8 +215,8 @@ window.addEventListener("resize", () => {
 async function registerServiceWorker(){
   if ("serviceWorker" in navigator) {
     try {
-      const registration = await navigator.serviceWorker.register("/service-worker.js", {
-        scope: "/",
+      const registration = await navigator.serviceWorker.register("./service-worker.js", {
+        scope: "./",
       });
       if (registration.installing) {
         console.log("Service worker installing");

@@ -107,12 +107,10 @@ section:not(.no-background) {
 	box-shadow: 0 0 20px 1px #0000001A, 0 0 0 2px #0000001A;
 }
 
-details summary {
-	position: relative;
-}
-details summary::marker {
-	content: "";
-}
+
+details summary { list-style-type: none; }
+details summary::marker, details summary::-webkit-details-marker { display: none; }
+
 
 details summary::before {
 	content: "";
@@ -121,9 +119,7 @@ details summary::before {
 	width: 8px;
 	height: 8px;
 	margin-right: 8px;
-	border-bottom-right-radius: 2px;
 	translate: 0 -4px;
-	/* background-color: red; */
 	box-shadow: inset -2px -2px 0 0 black;
 	transform: scale(1, 1) rotate(45deg);
 }
@@ -225,15 +221,15 @@ input[role=switch] {
 @media screen and (width < 500px) {
 	.menu {
 		top: unset;
-		bottom: 32px;
+		bottom: env(safe-area-inset-bottom);
 		translate: -50% 0;
-		min-width: calc( 100vw - 64px );
-		width: calc( 100vw - 64px );
+		min-width: calc( 100vw - env(safe-area-inset-bottom) * 2 );
+		width: calc( 100vw - env(safe-area-inset-bottom) * 2 );
 	}
 
 	#info {
 		top: unset;
-		max-width: calc( 100vw - 64px );
+		max-width: calc( 100vw - env(safe-area-inset-bottom) * 2 );
 		bottom: env(safe-area-inset-bottom);
 	}
 

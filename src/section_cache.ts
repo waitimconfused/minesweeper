@@ -67,7 +67,7 @@ function needsUpdate() {
 	let section_topLeft = new DOMPoint(offset.x, offset.y);
 	section_topLeft = section_topLeft.matrixTransform(canvasTransformations.worldToCamera);
 
-	let section_bottomRight = new DOMPoint(offset.x + canvas.width, offset.y + canvas.height);
+	let section_bottomRight = new DOMPoint(offset.x + size.width, offset.y + size.height);
 	section_bottomRight = section_bottomRight.matrixTransform(canvasTransformations.worldToCamera);
 
 	let is_revealingSpace = (

@@ -98,10 +98,18 @@ document.addEventListener("keydown", (e) => {
 
 		case "j":
 			camera.glideByZoom(-0.25);
+			nudge -= 0.25;
+			nudge = Math.max(nudge, camera.minZoom);
+			cursor.position.x = canvas.width / 2 + nudge;
+			cursor.position.y = canvas.height / 2 + nudge;
 			break;
 
 		case "k":
 			camera.glideByZoom(0.25);
+			nudge += 0.25;
+			nudge = Math.min(nudge, camera.maxZoom);
+			cursor.position.x = canvas.width / 2 + nudge;
+			cursor.position.y = canvas.height / 2 + nudge;
 			break;
 
 		default:

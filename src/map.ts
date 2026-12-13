@@ -4,11 +4,11 @@ import { html, loadImage } from "./index.js";
 import * as section from "./section_cache.js"
 
 const TILE = {
-	UNSET: Symbol("tile.unset"),
-	FLAG: Symbol("tile.flag"),
-	SAFE: Symbol("tile.safe"),
-	MAYBE: Symbol("tile.maybe"),
-	BOMB: Symbol("tile.bomb")
+	UNSET: Symbol("TILE.UNSET"),
+	FLAG: Symbol("TILE.FLAG"),
+	SAFE: Symbol("TILE.SAFE"),
+	MAYBE: Symbol("TILE.MAYBE"),
+	BOMB: Symbol("TILE.BOMB")
 } as const;
 
 type ValueOf<T> = T[keyof T];
@@ -38,8 +38,10 @@ export const styles = {
 
 	colour: {
 		unchecked: ["#A2D149", "#AAD751"],
+		unchecked_edge: "#87af3a",
 
 		safe: ["#D7B899", "#E5C29F"],
+		safe_edge: "#B89572",
 
 		bomb: ["#DB3236", "#F4840D", "#F4C20D", "#48E6F1", "#B648F2", "#ED44B5"],
 		numbers: [null, "#2d2dbd", "#158515", "#d33535", "#26268f", "#681d1d", "#258383", "#363131", "#808080"]
@@ -176,9 +178,7 @@ export function drawTile(x: number, y: number, context: CanvasRenderingContext2D
 		let index = (x * y) % styles.colour.bomb.length;
 
 		context.fillStyle = styles.colour.bomb[index]!;
-		
-		outlineTile(x, y, context);
-		
+
 		context.beginPath();
 		context.roundRect(padding / 2, padding / 2, 1 - padding, 1 - padding, radius);
 		context.closePath();
@@ -186,33 +186,69 @@ export function drawTile(x: number, y: number, context: CanvasRenderingContext2D
 		context.drawImage(styles.image.bomb, -size / 2 + offset, -size / 2 + offset, size, size);
 	}
 	else if (typeof tile == "number") {
-		
-		outlineTile(x, y, context);
-		
-		if (tile != 0) {
-			context.translate(offset, offset);
-			context.scale(1 / option.scale, 1 / option.scale);
-			context.fillStyle = styles.colour.numbers[tile]!;
-			context.font = "800 32px Inter"
-			context.textAlign = "center";
-			context.textBaseline = "middle";
-			context.fillText(tile.toString(), offset, offset);
-		}
 
+		context.save();
+		context.translate(offset, offset);
+		context.scale(1 / option.scale, 1 / option.scale);
+		context.fillStyle = styles.colour.numbers[tile]!;
+		context.font = "800 32px Inter"
+		context.textAlign = "center";
+		context.textBaseline = "middle";
+		context.fillText(tile.toString(), offset, offset);
+		context.restore();
+		
 	}
+	
+	outlineTile(x, y, context);
 
 	context.restore();
 }
 
 function outlineTile(x: number, y: number, context: CanvasRenderingContext2D) {
+	
 	let thickness = 0.04;
 	let offset = thickness/2;
-		
 	context.strokeStyle = "#87af3a";
 	context.lineWidth = thickness;
 	context.lineCap = "butt";
-	context.beginPath();
-
+	
+	let tile = getTileFromPos(x, y);
+	
+	if (x == 0) {
+		context.strokeStyle = (typeof tile == "number" || tile == TILE.BOMB) ? styles.colour.safe_edge : styles.colour.unchecked_edge;
+		context.beginPath();
+		context.moveTo(offset, 0);
+		context.lineTo(offset, 1);
+		context.stroke();
+	}
+	
+	if (x == width-1) {
+		context.strokeStyle = (typeof tile == "number" || tile == TILE.BOMB) ? styles.colour.safe_edge : styles.colour.unchecked_edge;
+		context.beginPath();
+		context.moveTo(1-offset, 0);
+		context.lineTo(1-offset, 1);
+		context.stroke();
+	}
+	
+	if (y == 0) {
+		context.strokeStyle = (typeof tile == "number" || tile == TILE.BOMB) ? styles.colour.safe_edge : styles.colour.unchecked_edge;
+		context.beginPath();
+		context.moveTo(0, offset);
+		context.lineTo(1, offset);
+		context.stroke();
+	}
+	
+	if (y == height-1) {
+		context.strokeStyle = (typeof tile == "number" || tile == TILE.BOMB) ? styles.colour.safe_edge : styles.colour.unchecked_edge;
+		context.beginPath();
+		context.moveTo(0, 1-offset);
+		context.lineTo(1, 1-offset);
+		context.stroke();
+	}
+	
+	if ( tile != TILE.BOMB && typeof tile != "number") return;
+	
+	
 	let north_unrevealed = (y > 0 && typeof tiles[(y-1) * width + x] != "number" && tiles[(y-1) * width + x] != TILE.BOMB);
 	let northEast_unrevealed = (y > 0 && x < width-1 && typeof tiles[(y-1) * width + x+1] != "number" && tiles[(y-1) * width + x+1] != TILE.BOMB);
 	let east_unrevealed = (x < width-1 && typeof tiles[y * width + x+1] != "number" && tiles[y * width + x+1] != TILE.BOMB);
@@ -221,6 +257,9 @@ function outlineTile(x: number, y: number, context: CanvasRenderingContext2D) {
 	let southWest_unrevealed = (y < height-1 && x > 0 && typeof tiles[(y+1) * width + x-1] != "number" && tiles[(y+1) * width + x-1] != TILE.BOMB);
 	let west_unrevealed = (x > 0 && typeof tiles[y * width + x-1] != "number" && tiles[y * width + x-1] != TILE.BOMB);
 	let northWest_unrevealed = (y > 0 && x > 0 && typeof tiles[(y-1) * width + x-1] != "number" && tiles[(y-1) * width + x-1] != TILE.BOMB);
+	
+	context.strokeStyle = "#87af3a";
+	context.beginPath();
 
 	if (north_unrevealed) {
 		context.moveTo(offset, offset);
@@ -492,7 +531,7 @@ export function getTileFromPos(x: number, y: number): number | ValueOf<typeof TI
 		return TILE.BOMB;
 	}
 
-	return tiles[index] || TILE.UNSET;
+	return tiles[index] ?? TILE.UNSET;
 }
 
 export function checkForWin(): boolean {

@@ -24,6 +24,7 @@ concurrency:
 jobs:
 
   build:
+    name: Compile TypeScript
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -46,6 +47,7 @@ jobs:
 
 
   generate-hash:
+    name: Generate random "hash" ID
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -64,6 +66,7 @@ jobs:
 
 
   deploy:
+    name: Deploy to GitHub Pages
     needs: [build, generate-hash]
     environment:
       name: github-pages
